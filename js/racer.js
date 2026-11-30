@@ -1,4 +1,4 @@
-/* PLAYVERSE – Paket 8: Turbo Rush (Solo-Rennspiel, Pseudo-3D im Stil klassischer Arcade-Racer)
+/* PLAYVERSE – Paket 8: Neon-Sprint (Solo-Rennspiel, Pseudo-3D im Stil klassischer Arcade-Racer)
    Zeitrennen: Du startest mit 45 Sekunden, an jedem Checkpoint gibt es +20 Sekunden. Wenn die Zeit abläuft, zählt deine Strecke (m).
    Technik: Straße aus Segmenten, perspektivisch projiziert (Standardverfahren für Pseudo-3D-Straßen). Eigene Umsetzung. */
 (function(){
@@ -156,7 +156,7 @@
             if(now - rc.txt > 250 || rc.st.over){ rc.txt = now; say('rcs', rc.st.over ? `Zeit abgelaufen! Strecke: ${rc.st.score} m` : `Zeit: ${Math.ceil(rc.st.time)} s · ${Math.floor(rc.st.dist * M_PER_UNIT)} m · Checkpoints: ${rc.st.bonus}`); }
             if(rc.st.over && !wasOver){
                 app.submitScore('racer', rc.st.score);
-                if(rc.st.score >= 3000) app.offerCompletionBonus('Turbo Rush beendet (' + rc.st.score + ' m)');
+                if(rc.st.score >= 3000) app.offerCompletionBonus('Neon-Sprint beendet (' + rc.st.score + ' m)');
             }
         }, 16);
         draw(rc.ctx, rc.st);

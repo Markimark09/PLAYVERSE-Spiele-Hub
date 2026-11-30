@@ -8,7 +8,7 @@
   const esc = s => app.escapeHtml(s);
 
   // ======================================================  Einstellungen
-  const DEFAULTS = { sfx: true, sfxVol: 0.6, music: 'off', musVol: 0.25, theme: 'default', vibrate: true, breakMin: 60 };
+  const DEFAULTS = { sfx: true, sfxVol: 0.6, music: 'off', musVol: 0.25, theme: 'default', vibrate: true, breakMin: 60, notify: false };
   const BREAKS = [0, 30, 45, 60, 90, 120];                  // Pausen-Erinnerung in Minuten (0 = aus)
   const THEMES = {
     default: { name: 'Standard',   a: '#8b5cf6', b: '#22d3ee', meta: '#090b18' },
@@ -26,7 +26,7 @@
     if(!MOODS[o.music]) o.music = 'off';
     o.sfxVol = Math.max(0, Math.min(1, Number(o.sfxVol))); o.musVol = Math.max(0, Math.min(1, Number(o.musVol)));
     if(!isFinite(o.sfxVol)) o.sfxVol = DEFAULTS.sfxVol; if(!isFinite(o.musVol)) o.musVol = DEFAULTS.musVol;
-    o.sfx = !!o.sfx; o.vibrate = !!o.vibrate;
+    o.sfx = !!o.sfx; o.vibrate = !!o.vibrate; o.notify = !!o.notify;
     o.breakMin = BREAKS.indexOf(Number(o.breakMin)) >= 0 ? Number(o.breakMin) : DEFAULTS.breakMin;
     return o;
   }
@@ -139,8 +139,13 @@
     if(key === 'sfxVol' || key === 'musVol') value = Math.max(0, Math.min(1, Number(value) || 0));
     if(key === 'theme' && !THEMES[value]) return;
     if(key === 'music' && !MOODS[value]) return;
-    if(key === 'sfx' || key === 'vibrate') value = !!value;
+    if(key === 'sfx' || key === 'vibrate' || key === 'notify') value = !!value;
     if(key === 'breakMin'){ value = Number(value); if(BREAKS.indexOf(value) < 0) return; }
+    if(key === 'notify' && value){                                   // Erlaubnis des Browsers einholen
+      if(typeof Notification === 'undefined'){ app.toast('Dein Browser unterstützt keine Benachrichtigungen.', 'err'); return; }
+      Promise.resolve(Notification.requestPermission()).then(p => { app.settings.notify = (p === 'granted'); save(); if(p !== 'granted') app.toast('Benachrichtigungen wurden im Browser nicht erlaubt.', 'err'); else app.toast('🔔 Benachrichtigungen sind an.'); app.renderSettings(); });
+      return;
+    }
     app.settings[key] = value; save();
     if(key === 'theme') app.applyTheme();
     if(key === 'music'){ if(value === 'off') app.musicStop(); else { gestured = true; app.musicStart(value); } }
@@ -150,7 +155,7 @@
     if(key === 'vibrate' && value) vib(40);
     if(key === 'breakMin'){ if(!value) app.hideBreak(); else app.checkBreak(); }
     if(key === 'sfxVol') app.sfx('click');
-    if(key === 'theme' || key === 'music' || key === 'sfx' || key === 'vibrate' || key === 'breakMin') app.renderSettings();
+    if(key === 'theme' || key === 'music' || key === 'sfx' || key === 'vibrate' || key === 'breakMin' || key === 'notify') app.renderSettings();
   };
 
   // ======================================================  Töne bei vorhandenen Ereignissen (über die Toast-Meldungen)
@@ -244,6 +249,7 @@
       <label class="set-row"><input type="checkbox" ${s.sfx ? 'checked' : ''} onchange="app.setSetting('sfx', this.checked)"> Soundeffekte</label>
       <label class="set-row">Lautstärke <input type="range" min="0" max="100" value="${Math.round(s.sfxVol * 100)}" oninput="app.setSetting('sfxVol', this.value / 100)" style="flex:1"></label>
       <label class="set-row"><input type="checkbox" ${s.vibrate ? 'checked' : ''} onchange="app.setSetting('vibrate', this.checked)"> Vibration (Handy)</label>
+      <label class="set-row"><input type="checkbox" ${s.notify ? 'checked' : ''} ${typeof Notification === 'undefined' ? 'disabled' : ''} onchange="app.setSetting('notify', this.checked)"> 🔔 Benachrichtigungen (Einladung, Nachricht, Support-Antwort) – wenn PLAYVERSE im Hintergrund läuft</label>
       <h4 class="shop-h">🎵 Hintergrundmusik</h4>
       <div class="chips" style="margin-bottom:8px">${Object.keys(MOODS).map(k => `<button class="btn${s.music === k ? ' primary' : ''}" style="font-size:13px" onclick="app.setSetting('music','${k}')">${MOODS[k]}</button>`).join('')}</div>
       <label class="set-row">Musik-Lautstärke <input type="range" min="0" max="100" value="${Math.round(s.musVol * 100)}" oninput="app.setSetting('musVol', this.value / 100)" style="flex:1"></label>

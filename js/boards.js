@@ -1,4 +1,4 @@
-/* PLAYVERSE – Online-Brettspiele: Mensch ärgere dich nicht (2–4 Spieler) und Mühle (2 Spieler)
+/* PLAYVERSE – Online-Brettspiele: Heimweg-Hatz (2–4 Spieler) und Mühle (2 Spieler)
    Eingehängt in das bestehende Raumsystem von multi.js (Firebase: playverseRooms/<Code>). */
 window.boards = (function(){
   const B = {};
@@ -6,9 +6,9 @@ window.boards = (function(){
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const nameOf = (d, p) => (d.players && d.players[p]) || p;
 
-  // ==================================================================  MENSCH ÄRGERE DICH NICHT
+  // ==================================================================  Heimweg-Hatz
   const L_RING = [[0,4],[1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[4,1],[4,0],[5,0],[6,0],[6,1],[6,2],[6,3],[6,4],[7,4],[8,4],[9,4],[10,4],[10,5],
-                  [10,6],[9,6],[8,6],[7,6],[6,6],[6,7],[6,8],[6,9],[6,10],[5,10],[4,10],[4,9],[4,8],[4,7],[4,6],[3,6],[2,6],[1,6],[0,6],[0,5]];
+    [10,6],[9,6],[8,6],[7,6],[6,6],[6,7],[6,8],[6,9],[6,10],[5,10],[4,10],[4,9],[4,8],[4,7],[4,6],[3,6],[2,6],[1,6],[0,6],[0,5]];
   const L_GOAL = { p1:[[1,5],[2,5],[3,5],[4,5]], p2:[[5,1],[5,2],[5,3],[5,4]], p3:[[9,5],[8,5],[7,5],[6,5]], p4:[[5,9],[5,8],[5,7],[5,6]] };
   const L_BASE = { p1:[[1,1],[2,1],[1,2],[2,2]], p2:[[8,1],[9,1],[8,2],[9,2]], p3:[[8,8],[9,8],[8,9],[9,9]], p4:[[1,8],[2,8],[1,9],[2,9]] };
   const L_START = { p1:0, p2:10, p3:20, p4:30 };
@@ -61,16 +61,16 @@ window.boards = (function(){
           let xy = pr === -1 ? L_BASE[p][i] : pr <= 39 ? L_RING[lAbs(p, pr)] : L_GOAL[p][pr - 40];
           const can = legal.some(m => m.i === i);
           svg.push(`<g ${can ? `onclick="multi.po('b_move',${i})" style="cursor:pointer"` : ''}>` +
-            `<circle cx="${cx(xy[0])}" cy="${cx(xy[1])}" r="${can ? 12 : 10}" fill="${L_COL[p]}" stroke="${can ? '#fff' : '#0a0d1e'}" stroke-width="${can ? 3 : 2}">${can ? '<animate attributeName="r" values="11;14;11" dur="0.9s" repeatCount="indefinite"/>' : ''}</circle>` +
-            `<text x="${cx(xy[0])}" y="${cx(xy[1]) + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#0a0d1e" pointer-events="none">${i + 1}</text></g>`);
+              `<circle cx="${cx(xy[0])}" cy="${cx(xy[1])}" r="${can ? 12 : 10}" fill="${L_COL[p]}" stroke="${can ? '#fff' : '#0a0d1e'}" stroke-width="${can ? 3 : 2}">${can ? '<animate attributeName="r" values="11;14;11" dur="0.9s" repeatCount="indefinite"/>' : ''}</circle>` +
+              `<text x="${cx(xy[0])}" y="${cx(xy[1]) + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#0a0d1e" pointer-events="none">${i + 1}</text></g>`);
         });
       });
       svg.push('</svg>');
       let ctl = '';
       if(!d.started){
         ctl = (me === 'p1')
-          ? (keys.length >= 2 ? `<button class="btn primary" onclick="multi.po('b_start')">▶ Spiel starten (${keys.length} Spieler)</button>` : `<div class="muted">Warte auf mindestens einen Mitspieler … Code: <b>${esc(M.roomCode)}</b></div>`)
-          : `<div class="muted">Warte, bis der Host das Spiel startet …</div>`;
+            ? (keys.length >= 2 ? `<button class="btn primary" onclick="multi.po('b_start')">▶ Spiel starten (${keys.length} Spieler)</button>` : `<div class="muted">Warte auf mindestens einen Mitspieler … Code: <b>${esc(M.roomCode)}</b></div>`)
+            : `<div class="muted">Warte, bis der Host das Spiel startet …</div>`;
       } else if(myTurn && !d.roll){
         ctl = `<button class="btn primary" style="font-size:18px;padding:12px 22px" onclick="multi.po('b_roll')">🎲 Würfeln</button>`;
       } else if(myTurn){
@@ -195,9 +195,9 @@ window.boards = (function(){
         const canRem = d.rem && myTurn && v === 3 - me;
         const sel = d.sel === i;
         g += `<g onclick="multi.po('b_mu',${i})" style="cursor:pointer">` +
-          `<circle cx="${px(x)}" cy="${px(y)}" r="16" fill="transparent"/>` +
-          (v ? `<circle cx="${px(x)}" cy="${px(y)}" r="13" fill="${C[v]}" stroke="${sel ? '#fff' : canRem ? '#ff3b3b' : '#0a0d1e'}" stroke-width="${sel || canRem ? 4 : 2}"/>`
-             : `<circle cx="${px(x)}" cy="${px(y)}" r="5.5" fill="#4a5a96"/>`) + '</g>';
+            `<circle cx="${px(x)}" cy="${px(y)}" r="16" fill="transparent"/>` +
+            (v ? `<circle cx="${px(x)}" cy="${px(y)}" r="13" fill="${C[v]}" stroke="${sel ? '#fff' : canRem ? '#ff3b3b' : '#0a0d1e'}" stroke-width="${sel || canRem ? 4 : 2}"/>`
+                : `<circle cx="${px(x)}" cy="${px(y)}" r="5.5" fill="#4a5a96"/>`) + '</g>';
       });
       g += '</svg>';
       const left1 = 9 - (d.pl1 || 0), left2 = 9 - (d.pl2 || 0);
@@ -211,13 +211,13 @@ window.boards = (function(){
       if(!u) return;
       const phase = who => (who === 'p1' ? u.pl1 : u.pl2) < 9 ? 'setzt' : 'zieht';
       const st = u.win ? `${nameOf(d, u.win)} gewinnt!`
-        : u.rem ? `${nameOf(d, u.turn)} hat eine Mühle – Stein entfernen!`
-        : `${nameOf(d, u.turn)} ${phase(u.turn)}`;
+          : u.rem ? `${nameOf(d, u.turn)} hat eine Mühle – Stein entfernen!`
+              : `${nameOf(d, u.turn)} ${phase(u.turn)}`;
       return M.roomRef.update({ b:u.b, sel:u.sel, rem:u.rem, turn:u.turn, pl1:u.pl1, pl2:u.pl2, status:st });
     }
   };
 
-  // ==================================================================  SNAKE-BATTLE (Echtzeit, 2 Spieler)
+  // ==================================================================  SCHLANGEN-DUELL (Echtzeit, 2 Spieler)
   // Der Host (p1) simuliert das Spiel und schreibt den Zustand ~7x pro Sekunde nach Firebase (d.sn).
   // Spieler 2 schickt nur seine Richtung (d.in2). Beide zeichnen den Zustand auf ein Canvas.
   const SNK_N = 24, SNK_C = 16;
@@ -340,13 +340,13 @@ window.boards = (function(){
       const len = (a) => (d.sn && d.sn[a]) ? d.sn[a].length : 3;
       const inf = document.getElementById('snkInfo');
       if(inf) inf.innerHTML = `<span style="color:#66e3ff">● ${esc(p1)} (${len('a')})</span> &nbsp;vs&nbsp; <span style="color:#ff6fa5">● ${esc(p2)} (${len('b')})</span>` +
-        ` &nbsp;·&nbsp; Du bist <b style="color:${M.player === 'p1' ? '#66e3ff' : '#ff6fa5'}">${M.player === 'p1' ? 'Türkis' : 'Pink'}</b>`;
+          ` &nbsp;·&nbsp; Du bist <b style="color:${M.player === 'p1' ? '#66e3ff' : '#ff6fa5'}">${M.player === 'p1' ? 'Türkis' : 'Pink'}</b>`;
       const ctl = document.getElementById('snkCtl');
       if(ctl){
         const running = d.started && d.sn && !d.sn.ov;
         ctl.innerHTML = running ? '' : (M.player === 'p1'
-          ? (d.players && d.players.p2 ? `<button class="btn primary" onclick="multi.po('b_snk_start')">▶ ${d.sn ? 'Neue Runde' : 'Runde starten'}</button>` : `<div class="muted">Warte auf Spieler 2 … Code: <b>${esc(M.roomCode)}</b></div>`)
-          : `<div class="muted">Warte, bis der Host die Runde startet …</div>`);
+            ? (d.players && d.players.p2 ? `<button class="btn primary" onclick="multi.po('b_snk_start')">▶ ${d.sn ? 'Neue Runde' : 'Runde starten'}</button>` : `<div class="muted">Warte auf Spieler 2 … Code: <b>${esc(M.roomCode)}</b></div>`)
+            : `<div class="muted">Warte, bis der Host die Runde startet …</div>`);
       }
       snkDraw(cv, d, M);
       const rs = document.getElementById('rstatus');

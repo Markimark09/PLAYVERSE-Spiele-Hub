@@ -155,7 +155,7 @@
                 if(!u){ this.toast('Konto nicht gefunden.', 'err'); return; }
                 const upd = {}, rm = p => { upd[p] = null; };
                 rm('playverseUsers/' + key);
-                ['playverseProfiles/', 'playverseCosmetics/', 'playverseVip/', 'playverseTickets/', 'playverseOnlineUsers/', 'playverseMutes/'].forEach(p => rm(p + key));
+                ['playverseProfiles/', 'playverseCosmetics/', 'playverseVip/', 'playverseTickets/', 'playverseOnlineUsers/', 'playverseMutes/', 'playverseInbox/'].forEach(p => rm(p + key));
                 Object.keys(this.LB_GAMES).forEach(g => rm('playverseLeaderboards/' + g + '/' + key));
                 const wk = this.weekIdx ? this.weekIdx(this.now()) : 0; [0, 1, 2].forEach(i => rm('playverseTournament/w' + (wk - i) + '/' + key));
                 Object.keys(u.friends || {}).forEach(f => { if(KEY.test(f)){ rm('playverseUsers/' + f + '/friends/' + key); rm('playverseUsers/' + f + '/requests/' + key); } });

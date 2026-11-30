@@ -93,7 +93,7 @@
         if(v){
           const col = dOwn(v) === 'p1' ? C1 : C2, ring = d.sel === i ? '#fff' : (movable.has(i) && d.sel < 0) ? '#ffd36b' : '#0a0d1e';
           g += `<circle cx="${c * S + S / 2}" cy="${r * S + S / 2}" r="${S / 2 - 6}" fill="${col}" stroke="${ring}" stroke-width="${ring === '#0a0d1e' ? 2 : 4}"/>` +
-               (dKing(v) ? `<text x="${c * S + S / 2}" y="${r * S + S / 2 + 6}" text-anchor="middle" font-size="18" pointer-events="none">👑</text>` : '');
+              (dKing(v) ? `<text x="${c * S + S / 2}" y="${r * S + S / 2 + 6}" text-anchor="middle" font-size="18" pointer-events="none">👑</text>` : '');
         }
         g += '</g>';
       }
@@ -167,7 +167,7 @@
       const u = revStep(d, M.player, val); if(!u) return;
       const nm = p => nameOf(d, p), sc = `(${u.c1} : ${u.c2})`;
       const st = u.ov === 1 ? `${nm('p1')} gewinnt! ${sc}` : u.ov === 2 ? `${nm('p2')} gewinnt! ${sc}` : u.ov === 3 ? `Unentschieden ${sc}`
-        : u.pass ? `${nm(u.turn)} darf nochmal (Gegner hat keinen Zug) ${sc}` : `${nm(u.turn)} ist dran ${sc}`;
+          : u.pass ? `${nm(u.turn)} darf nochmal (Gegner hat keinen Zug) ${sc}` : `${nm(u.turn)} ist dran ${sc}`;
       return M.roomRef.update({ b: u.b, turn: u.turn, ov: u.ov, status: st });
     }
   };
@@ -278,7 +278,7 @@
     const nm = p => nameOf(d, p), dr = nm(dgDrawer(H));
     const status = H.ph === 'over' ? `${nm(H.win)} gewinnt! (${H.sc[H.win]} Pkt)` : H.ph === 'between' ? `Das Wort war „${H.lastWord}“` : `${dr} zeichnet · Runde ${H.r + 1}/${H.rounds}`;
     const upd = { started: true, ph: H.ph, r: H.r, rounds: H.rounds, order: H.order, sc: H.sc, ok: Object.keys(H.ok).length ? H.ok : null, word: H.word, hint: H.hint,
-                  endAt: H.endAt, nextAt: H.nextAt, lastWord: H.lastWord, status };
+      endAt: H.endAt, nextAt: H.nextAt, lastWord: H.lastWord, status };
     if(H.fresh){ upd.dr = null; upd.gs = null; H.fresh = false; dg.seen = new Set(); }
     return M.roomRef.update(upd);
   }
@@ -287,7 +287,7 @@
     if(!dg.H || dg.room !== M.roomCode){
       dg.room = M.roomCode; dg.seen = new Set(Object.keys(d.gs || {}));
       dg.H = d.started && d.ph && d.order ? { ph: d.ph, r: d.r || 0, rounds: d.rounds || 2, order: d.order, sc: d.sc || {}, ok: d.ok || {}, used: [d.word].filter(Boolean), word: d.word || '',
-                                              hx: dgShuffle((d.word || '').split('').map((_, i) => i), Math.random), reveal: 0, hint: d.hint || '', endAt: d.endAt || 0, nextAt: d.nextAt || 0, lastWord: d.lastWord || '' } : null;
+        hx: dgShuffle((d.word || '').split('').map((_, i) => i), Math.random), reveal: 0, hint: d.hint || '', endAt: d.endAt || 0, nextAt: d.nextAt || 0, lastWord: d.lastWord || '' } : null;
     }
     const H = dg.H; if(!H || H.ph === 'over') return;
     const now = window.app ? window.app.now() : Date.now(); let changed = false;
@@ -377,9 +377,9 @@
       if(!dg.cur) dgPaint(cv, d.dr || {});
       const tools = $('dgTools');
       tools.innerHTML = dg.canDraw ? `<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center">` +
-        PAL.map((c, i) => `<button type="button" onclick="boards.dgColor(${i})" style="width:28px;height:28px;border-radius:50%;border:2px solid ${i === dg.color ? '#ffd36b' : '#2a3560'};background:${c}" aria-label="Farbe"></button>`).join('') +
-        WID.map((w, i) => `<button type="button" class="btn" style="padding:2px 9px" onclick="boards.dgWidth(${i})">${['·', '●', '⬤'][i]}</button>`).join('') +
-        `<button type="button" class="btn" onclick="boards.dgClear()">🗑</button></div>` : '';
+          PAL.map((c, i) => `<button type="button" onclick="boards.dgColor(${i})" style="width:28px;height:28px;border-radius:50%;border:2px solid ${i === dg.color ? '#ffd36b' : '#2a3560'};background:${c}" aria-label="Farbe"></button>`).join('') +
+          WID.map((w, i) => `<button type="button" class="btn" style="padding:2px 9px" onclick="boards.dgWidth(${i})">${['·', '●', '⬤'][i]}</button>`).join('') +
+          `<button type="button" class="btn" onclick="boards.dgClear()">🗑</button></div>` : '';
       const gbox = $('dgGuess');
       const canGuess = ph === 'draw' && !dg.canDraw && !(d.ok || {})[me];
       if(canGuess){ if(!$('dgInput')) gbox.innerHTML = `<div style="display:flex;gap:6px;justify-content:center"><input id="dgInput" maxlength="40" placeholder="Dein Tipp …" autocomplete="off" style="flex:1;max-width:240px" onkeydown="if(event.key==='Enter')boards.dgSend()"><button class="btn primary" onclick="boards.dgSend()">Raten</button></div>`; }
@@ -390,8 +390,8 @@
       const sc = d.sc || {};
       $('dgScores').innerHTML = (order.length ? order : keys).map(p => `<span class="chip" style="margin:2px">${p === drawer && ph === 'draw' ? '✏️ ' : ''}${esc(nameOf(d, p))}: <b>${sc[p] || 0}</b>${(d.ok || {})[p] ? ' ✓' : ''}</span>`).join('');
       $('dgCtl').innerHTML = (me === 'p1' && (ph === 'lobby' || ph === 'over'))
-        ? (keys.length >= 2 ? `<button class="btn primary" onclick="multi.po('b_dg_start')">▶ ${ph === 'over' ? 'Nochmal spielen' : 'Spiel starten'} (${keys.length} Spieler)</button>` : '<div class="muted">Warte auf mindestens einen Mitspieler …</div>')
-        : (ph === 'lobby' ? '<div class="muted">Warte, bis der Host startet …</div>' : '');
+          ? (keys.length >= 2 ? `<button class="btn primary" onclick="multi.po('b_dg_start')">▶ ${ph === 'over' ? 'Nochmal spielen' : 'Spiel starten'} (${keys.length} Spieler)</button>` : '<div class="muted">Warte auf mindestens einen Mitspieler …</div>')
+          : (ph === 'lobby' ? '<div class="muted">Warte, bis der Host startet …</div>' : '');
       const rs = rsStatus(); if(rs && !/gewinnt/.test(d.status || '')) rs.textContent = d.status || '';
     },
     act(act, val, M, d){

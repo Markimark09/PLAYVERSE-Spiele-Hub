@@ -477,33 +477,33 @@ window.app = {
     LB_GAMES: {
         tickets:  { name: 'Tickets (gesamt)',   ico: '🎟️', dir: 'desc', fmt: 'n',   unit: 'Tickets' },
         wins:     { name: 'Online-Siege',       ico: '⚔️', dir: 'desc', fmt: 'n',   unit: 'Siege' },
-        tetris:   { name: 'Tetris',             ico: '🧱', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
-        g2048:    { name: '2048',               ico: '🔢', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
-        breakout: { name: 'Breakout Arcade',    ico: '🏓', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
-        invaders: { name: 'Space Invaders',     ico: '👾', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
+        tetris:   { name: 'Blockfall',             ico: '🧱', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
+        g2048:    { name: 'Zahlen-Fusion',               ico: '🔢', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
+        breakout: { name: 'Ziegel-Knacker',    ico: '🏓', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
+        invaders: { name: 'Alien-Abwehr',     ico: '👾', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
         highway:  { name: 'Highway Police Chase', ico: '🚓', dir: 'desc', fmt: 'n', unit: 'm' },
         tower:    { name: 'Turmbau',            ico: '🏗️', dir: 'desc', fmt: 'n',   unit: 'Etagen' },
-        snake:    { name: 'Snake',              ico: '🐍', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
-        flappy:   { name: 'Flappy Block',       ico: '🐤', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
+        snake:    { name: 'Schlangen-Jagd',              ico: '🐍', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
+        flappy:   { name: 'Hüpf-Block',       ico: '🐤', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
         catch:    { name: 'Catch it',           ico: '🧺', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
         mole:     { name: 'Maulwurf-Jagd',      ico: '🐹', dir: 'desc', fmt: 'n',   unit: 'Treffer' },
         aim:      { name: 'Aim Trainer',        ico: '🎯', dir: 'desc', fmt: 'n',   unit: 'Treffer' },
         odd:      { name: 'Farbfinder',         ico: '🎨', dir: 'desc', fmt: 'n',   unit: 'Level' },
         stroop:   { name: 'Stroop-Test',        ico: '🧠', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
-        memmat:   { name: 'Memory-Matrix',      ico: '🔲', dir: 'desc', fmt: 'n',   unit: 'Runden' },
+        memmat:   { name: 'Muster-Gedächtnis',      ico: '🔲', dir: 'desc', fmt: 'n',   unit: 'Runden' },
         type:     { name: 'Tipp-Speed',         ico: '⌨️', dir: 'desc', fmt: 'n',   unit: 'Zeichen/Min' },
         speed:    { name: 'Speed Klicker (30 Klicks)', ico: '🖱️', dir: 'asc', fmt: 'sec' },
         reaction: { name: 'Reaktionstest',      ico: '⚡', dir: 'asc',  fmt: 'ms' },
         timer:    { name: '10s Timer (Abweichung)', ico: '⏱️', dir: 'asc', fmt: 'ms' },
-        memory:   { name: 'Memory',             ico: '🃏', dir: 'asc',  fmt: 'n',   unit: 'Züge' },
+        memory:   { name: 'Paar-Suche',             ico: '🃏', dir: 'asc',  fmt: 'n',   unit: 'Züge' },
         guess:    { name: 'Zahlenjagd',         ico: '🔍', dir: 'asc',  fmt: 'n',   unit: 'Versuche' },
-        pacman:   { name: 'Pac-Man',            ico: '🟡', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
-        dk:       { name: 'Donkey Kong',        ico: '🦍', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
-        frogger:  { name: 'Frogger',            ico: '🐸', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
-        asteroids:{ name: 'Asteroids',          ico: '☄️', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
+        pacman:   { name: 'Punkte-Jäger',            ico: '🟡', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
+        dk:       { name: 'Fass-Aufstieg',        ico: '🦍', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
+        frogger:  { name: 'Teich-Hopser',            ico: '🐸', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
+        asteroids:{ name: 'Meteor-Sturm',          ico: '☄️', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
         neon:     { name: 'Neon Arena',         ico: '💠', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
         spaceshooter: { name: 'Space Shooter',  ico: '🚀', dir: 'desc', fmt: 'n',   unit: 'Pkt' },
-        racer:    { name: 'Turbo Rush',         ico: '🏎️', dir: 'desc', fmt: 'n',   unit: 'm' }
+        racer:    { name: 'Neon-Sprint',         ico: '🏎️', dir: 'desc', fmt: 'n',   unit: 'm' }
     },
     fmtScore: function(cat, v) {
         let cfg = this.LB_GAMES[cat] || {};
@@ -654,7 +654,7 @@ window.app = {
         document.getElementById('hubModal').classList.remove('open');
     },
     openSubTab: function(tab) {
-        ['acc','friends','tickets','shop','ach','prog','mast','settings','leaderboard'].forEach(k => {
+        ['acc','friends','tickets','shop','ach','prog','mast','dm','settings','leaderboard'].forEach(k => {
             let st = document.getElementById('st-'+k);
             let pn = document.getElementById('pane-'+k);
             if(st) st.classList.toggle('active', k===tab);
@@ -816,6 +816,7 @@ window.app = {
                 <div class="list-item">
                     <div><span class="${isOn?'badge-online':'badge-offline'}"></span><b>${this.nameHtml(frs[fk], fk, {link:true})}</b> <span class="muted" style="font-size:11px">(${isOn?'Online':'Offline'})</span></div>
                     <div class="row">
+                        ${/^[a-z0-9_-]{1,32}$/.test(fk) ? `<button class="btn" style="padding:6px 10px;font-size:12px" title="Nachricht schreiben" onclick="app.openDm('${fk}')">💬${this.dmUnread && this.dmUnread(fk) ? ' <span class=\"dm-badge\">neu</span>' : ''}</button><button class="btn" style="padding:6px 10px;font-size:12px" title="Tickets schenken" onclick="app.giftTickets('${fk}')">🎁</button>` : ''}
                         ${canInvite ? `<button class="btn primary" style="padding:6px 12px;font-size:12px" onclick="app.sendInvite('${fk}')">📩 In Raum einladen</button>` : `<span class="muted" style="font-size:11px">Öffne ein Spiel zum Einladen</span>`}
                     </div>
                 </div>`;

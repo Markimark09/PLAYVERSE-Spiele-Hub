@@ -6,8 +6,8 @@
 
   // ---- Hier neue Einträge oben ergänzen (ts = Date.UTC(Jahr, Monat-1, Tag, Stunde)) ----
   const BUILTIN = [
-    { ts: Date.UTC(2026, 10, 17, 12), tag: 'NEU',    title: 'Clan-Bosse, Turbo Rush, Pong & Lightcycles',
-      text: 'Jede Woche wartet auf jeden Clan ein Boss – sein Schaden ist die XP aller Mitglieder, die Belohnung gibt es für alle. Dazu das Rennspiel Turbo Rush (Solo) sowie Pong (2 Spieler) und Lightcycles (2–4 Spieler) in Echtzeit!' },
+    { ts: Date.UTC(2026, 10, 17, 12), tag: 'NEU',    title: 'Clan-Bosse, Neon-Sprint, Schläger-Duell & Lichtband-Duell',
+      text: 'Jede Woche wartet auf jeden Clan ein Boss – sein Schaden ist die XP aller Mitglieder, die Belohnung gibt es für alle. Dazu das Rennspiel Neon-Sprint (Solo) sowie Schläger-Duell (2 Spieler) und Lichtband-Duell (2–4 Spieler) in Echtzeit!' },
     { ts: Date.UTC(2026, 10, 16, 12), tag: 'NEU',    title: 'Meisterschaft & Prestige',
       text: 'Jedes Spiel hat jetzt 5 Meisterschafts-Stufen von Bronze bis Diamant – mit Tickets und XP bei jeder Stufe. Wer Level 100 erreicht, kann ein Prestige starten: Neustart mit dauerhaftem XP-Bonus und exklusiven Gegenständen. Außerdem gibt es eine freundliche Pausen-Erinnerung (in den Einstellungen abschaltbar).' },
     { ts: Date.UTC(2026, 10, 15, 18), tag: 'NEU',    title: 'Sounds, Musik, Farbthemen & Handy-App',
@@ -20,12 +20,12 @@
       text: 'Klicke auf einen Namen, um das Profil zu öffnen. Jede Woche gibt es ein neues Turnier-Spiel mit Ticket-Preisen für die Top 3. Gründe einen Clan und zeige dein Kürzel [TAG] überall. Dazu kommen Events wie Doppel-Tickets – schau im Bereich „Turniere“ vorbei!' },
     { ts: Date.UTC(2026, 10, 13, 18), tag: 'NEU',    title: 'Shop, Tagesbelohnung & Erfolge',
       text: 'Hol dir jeden Tag Gratis-Tickets (je länger deine Serie, desto mehr – VIP +50 %). Im neuen Shop kaufst du Namensfarben, Titel, Avatare und den Doppel-Bonus. 14 Erfolge bringen zusätzliche Tickets!' },
-    { ts: Date.UTC(2026, 10, 13, 12), tag: 'NEU',    title: 'Action-Paket: Neon Arena, Space Shooter & Snake-Battle',
-      text: 'Zwei neue Solo-Shooter (Top-Down-Arena mit Wellen und Powerups, vertikaler Space Shooter mit Bossen) und Snake-Battle: Echtzeit-Duell für 2 Spieler im Mehrspieler-Tab!' },
+    { ts: Date.UTC(2026, 10, 13, 12), tag: 'NEU',    title: 'Action-Paket: Neon Arena, Space Shooter & Schlangen-Duell',
+      text: 'Zwei neue Solo-Shooter (Top-Down-Arena mit Wellen und Powerups, vertikaler Space Shooter mit Bossen) und Schlangen-Duell: Echtzeit-Duell für 2 Spieler im Mehrspieler-Tab!' },
     { ts: Date.UTC(2026, 10, 12, 18), tag: 'NEU',    title: '4 neue Arcade-Klassiker',
-      text: 'Pac-Man, Donkey Kong, Frogger und Asteroids sind jetzt als Solo-Spiele dabei – mit Bestenliste und Ticket-Bonus nach der Runde.' },
+      text: 'Punkte-Jäger, Fass-Aufstieg, Teich-Hopser und Meteor-Sturm sind jetzt als Solo-Spiele dabei – mit Bestenliste und Ticket-Bonus nach der Runde.' },
     { ts: Date.UTC(2026, 10, 12, 17), tag: 'NEU',    title: 'Brettspiele online',
-      text: 'Mensch ärgere dich nicht (2–4 Spieler) und Mühle (2 Spieler) warten im Mehrspieler-Tab. Raum erstellen, Code teilen, los geht’s!' },
+      text: 'Heimweg-Hatz (2–4 Spieler) und Mühle (2 Spieler) warten im Mehrspieler-Tab. Raum erstellen, Code teilen, los geht’s!' },
     { ts: Date.UTC(2026, 10, 12, 12), tag: 'VIP',    title: 'VIP-Rang ist da',
       text: 'Im Ticket-Menü kannst du dir für 100 Arcade-Tickets 30 Tage VIP kaufen. Dein goldener VIP-Stern erscheint im Header, im Chat, in der Freundesliste und in den Bestenlisten.' },
     { ts: Date.UTC(2026, 10, 12, 11), tag: 'UPDATE', title: 'Bestenlisten für 20+ Spiele',

@@ -1,5 +1,5 @@
 /* PLAYVERSE – Paket 8: Retro-Mehrspieler in Echtzeit
-   Pong (2 Spieler) und Lightcycles / Tron (2–4 Spieler). Wie beim Snake-Battle simuliert der Host (p1) das Spiel
+   Schläger-Duell (2 Spieler) und Lichtband-Duell (2–4 Spieler). Wie beim Schlangen-Duell simuliert der Host (p1) das Spiel
    und schreibt den Zustand nach Firebase; Mitspieler schicken nur ihre Eingaben. */
 (function(){
     const B = window.boards;
@@ -11,7 +11,7 @@
     const rs = () => $('rstatus');
     const COL = { p1: '#66e3ff', p2: '#ff6fa5', p3: '#b8f36b', p4: '#ffd36b' };
 
-    // ==================================================================  PONG
+    // ==================================================================  SCHLÄGER-DUELL
     const PW = 400, PH = 300, PAD_H = 64, PAD_W = 8, PAD_X = 14, BR = 6, WIN = 7, V0 = 230, VMAX = 560;
     function pongNew(){ return { bx: PW / 2, by: PH / 2, vx: 0, vy: 0, s1: 0, s2: 0, y1: PH / 2, y2: PH / 2, serve: 1.2, dir: 1, ov: 0, rally: 0 }; }
     function pongServe(st, rng){

@@ -127,10 +127,10 @@
   S.neonStart = function(){
     const cv = $('nzCvs'); if(!cv) return;
     nz = { ctx: cv.getContext('2d'), p: { x: 200, y: 200, inv: 0 }, hp: 5, score: 0, wave: 1, over: false, cool: 0,
-           bul: [], enemies: [], pups: [], queue: [], pw: { rapid: 0, spread: 0, shield: 0 }, keys: { left:false, right:false, up:false, down:false } };
+      bul: [], enemies: [], pups: [], queue: [], pw: { rapid: 0, spread: 0, shield: 0 }, keys: { left:false, right:false, up:false, down:false } };
     nzWave(); nzStatus();
     bindKeys(e => { const n = KEYMAP[e.key]; if(n && n !== 'fire'){ nz.keys[n] = true; e.preventDefault(); } },
-             e => { const n = KEYMAP[e.key]; if(n) nz.keys[n] = false; });
+        e => { const n = KEYMAP[e.key]; if(n) nz.keys[n] = false; });
     app.stInt(nzTick, 16);
     nzDraw();
   };
@@ -184,7 +184,7 @@
       if(e.kind === 'sine'){ e.y += 1.4; e.x = e.x0 + Math.sin(e.t / 22) * 50; }
       else if(e.kind === 'dive'){ e.y += 3.2; }
       else { if(e.y < e.stopY) e.y += 1.2; else e.x += Math.sin(e.t / 30) * 0.8;
-             if(--e.fire <= 0){ const a = Math.atan2(sp.y - e.y, sp.x - e.x); sp.ebul.push({ x: e.x, y: e.y, vx: Math.cos(a) * 2.6, vy: Math.sin(a) * 2.6 }); e.fire = 80; } }
+        if(--e.fire <= 0){ const a = Math.atan2(sp.y - e.y, sp.x - e.x); sp.ebul.push({ x: e.x, y: e.y, vx: Math.cos(a) * 2.6, vy: Math.sin(a) * 2.6 }); e.fire = 80; } }
     });
     sp.enemies = sp.enemies.filter(e => e.y < SH + 30);
     if(sp.boss){
@@ -221,7 +221,7 @@
     });
     // Schaden an Spieler
     if(sp.ebul.some(b => Math.hypot(b.x - sp.x, b.y - sp.y) < 8) ||
-       sp.enemies.some(e => Math.hypot(e.x - sp.x, e.y - sp.y) < e.r + 8)){
+        sp.enemies.some(e => Math.hypot(e.x - sp.x, e.y - sp.y) < e.r + 8)){
       sp.ebul = sp.ebul.filter(b => Math.hypot(b.x - sp.x, b.y - sp.y) >= 8);
       spDie();
     }
@@ -256,15 +256,15 @@
   S.spaceshooterStart = function(){
     const cv = $('spCvs'); if(!cv) return;
     sp = { ctx: cv.getContext('2d'), x: SW / 2, y: SH - 50, lives: 3, score: 0, wave: 1, lvl: 1, over: false, t: 0, inv: 0, shield: 0,
-           bul: [], ebul: [], enemies: [], pups: [], boss: null, spawned: 0, waveSize: 10, target: null,
-           stars: Array.from({ length: 40 }, () => ({ x: rnd(0, SW), y: rnd(0, SH), v: rnd(0.4, 2.2) })),
-           keys: { left:false, right:false, up:false, down:false } };
+      bul: [], ebul: [], enemies: [], pups: [], boss: null, spawned: 0, waveSize: 10, target: null,
+      stars: Array.from({ length: 40 }, () => ({ x: rnd(0, SW), y: rnd(0, SH), v: rnd(0.4, 2.2) })),
+      keys: { left:false, right:false, up:false, down:false } };
     const pos = e => { const r = cv.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return { x: (t.clientX - r.left) * SW / r.width, y: (t.clientY - r.top) * SH / r.height }; };
     cv.onpointerdown = cv.onpointermove = e => { if(e.buttons || e.pointerType === 'touch'){ sp.target = pos(e); e.preventDefault(); } };
     cv.onpointerup = cv.onpointerleave = () => { if(sp) sp.target = null; };
     spStatus();
     bindKeys(e => { const n = KEYMAP[e.key]; if(n && n !== 'fire'){ sp.keys[n] = true; e.preventDefault(); } },
-             e => { const n = KEYMAP[e.key]; if(n) sp.keys[n] = false; });
+        e => { const n = KEYMAP[e.key]; if(n) sp.keys[n] = false; });
     app.stInt(spTick, 16);
     spDraw();
   };

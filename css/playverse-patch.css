@@ -139,3 +139,32 @@ html[data-theme]:not([data-theme="default"]) .blob{opacity:.35}
 .adm-actions b{font-size:13px}
 .adm-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .adm-card code{background:#0a0d1e;padding:1px 6px;border-radius:5px;font-size:12px}
+
+/* Paket 10: Fußzeile, Rechtliches */
+.pv-footer{margin:40px auto 24px;padding:16px;text-align:center;font-size:12px;color:#7d88b8;border-top:1px solid var(--pv-line,#2a3560);max-width:900px}
+.pv-footer a{color:var(--cyan,#66e3ff)}
+.legal-box h3{margin:16px 0 6px;font-size:15px;color:var(--cyan,#66e3ff)}
+.legal-box p{font-size:14px;line-height:1.55;color:#cfd6f5}
+.legal-todo{padding:8px 12px;border-radius:10px;border:1px dashed #ffb347;background:#2a2210;color:#ffd9a0 !important}
+
+/* Paket 10: Nachrichten, Emotes */
+.dm-layout{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:12px}
+@media (max-width:560px){.dm-layout{grid-template-columns:1fr}}
+.dm-list{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto}
+.dm-friend{padding:8px 10px;border-radius:10px;background:var(--pv-card2,#121935);border:1px solid var(--pv-line,#2a3560);cursor:pointer;font-size:13px}
+.dm-friend.on{border-color:#66e3ff}
+.dm-badge{display:inline-block;background:#ff5d73;color:#fff;border-radius:999px;font-size:10px;padding:0 6px;font-weight:700}
+.dm-msgs{height:260px;overflow:auto;padding:10px;border-radius:12px;background:var(--pv-bg2,#0f1530);border:1px solid var(--pv-line,#2a3560);display:flex;flex-direction:column;gap:6px}
+.dm-msg{display:flex;flex-direction:column;max-width:82%}
+.dm-msg.mine{align-self:flex-end;align-items:flex-end}
+.dm-bubble{padding:7px 11px;border-radius:14px;font-size:14px;line-height:1.4;word-break:break-word;background:#1c2542}
+.dm-msg.mine .dm-bubble{background:linear-gradient(135deg,#2b4a7a,#2b3a8a)}
+.dm-bubble.gift{background:linear-gradient(135deg,#4a3a10,#2a2210);border:1px solid #ffd36b66}
+.dm-time{font-size:10px;color:#7d88b8;margin-top:2px}
+.emote-bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.emote-btn{font-size:20px;line-height:1;padding:4px 8px;border-radius:10px;background:var(--pv-card2,#121935);border:1px solid var(--pv-line,#2a3560);cursor:pointer}
+.emote-phrase{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--pv-card2,#121935);border:1px solid var(--pv-line,#2a3560);color:inherit;cursor:pointer}
+.emote-float{position:relative;height:0;overflow:visible;z-index:50;pointer-events:none}
+.emote-bubble{position:absolute;top:-40px;padding:6px 12px;border-radius:999px;background:#151b33ee;border:1px solid #66e3ff88;font-size:22px;animation:emoteUp 2.6s ease-out forwards;white-space:nowrap}
+.emote-who{font-size:11px;color:#aeb9e8;margin-right:4px}
+@keyframes emoteUp{0%{opacity:0;transform:translateY(20px) scale(.7)}12%{opacity:1;transform:translateY(0) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translateY(-70px) scale(1)}}

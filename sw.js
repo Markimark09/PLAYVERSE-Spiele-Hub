@@ -1,14 +1,14 @@
 /* PLAYVERSE – Service Worker (Offline-Fähigkeit & App-Installation)
    Strategie: Eigene Dateien „Netzwerk zuerst, sonst Cache“ (Updates kommen sofort an, offline läuft die App trotzdem).
    Firebase-SDK von gstatic wird gecacht. Datenbank-Verbindungen, Chat, GIFs usw. werden NICHT angefasst. */
-const VERSION = 'pv-2026-11-18-1';
+const VERSION = 'pv-2026-11-27-1';
 const STATIC = 'pv-static-' + VERSION;
 const SDK = 'pv-sdk-v1';
 const PRECACHE = [
   './', 'index.html', 'manifest.webmanifest',
   'css/style.css', 'css/playverse-patch.css',
   'js/core.js', 'js/solo.js', 'js/multi.js', 'js/games.js', 'js/games2.js', 'js/boards.js', 'js/boards2.js',
-  'js/racer.js', 'js/boards3.js', 'js/clanboss.js', 'js/admin.js',
+  'js/racer.js', 'js/boards3.js', 'js/clanboss.js', 'js/admin.js', 'js/social.js',
   'js/news.js', 'js/shop.js', 'js/community.js', 'js/progress.js', 'js/mastery.js', 'js/comfort.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-64.png'
 ];
@@ -57,3 +57,12 @@ self.addEventListener('fetch', event => {
 });
 
 self.addEventListener('message', event => { if(event.data === 'skipWaiting') self.skipWaiting(); });
+
+// Klick auf eine Benachrichtigung: PLAYVERSE in den Vordergrund holen
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for(const c of list){ if('focus' in c) return c.focus(); }
+    if(self.clients.openWindow) return self.clients.openWindow('./');
+  }));
+});

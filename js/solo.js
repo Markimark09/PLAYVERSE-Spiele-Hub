@@ -1,7 +1,6 @@
-
 window.solo = (function(){
     const S = {};
-    
+
     S.cwD=['HTML*','*I*O*','CODE*','A*O*S','*CSS*'];
     S.cwStart = function(){
         let e=document.getElementById('cwg');e.innerHTML='';
@@ -54,11 +53,11 @@ window.solo = (function(){
     S.coinStart = function(){document.getElementById('cnd').textContent='🪙'; document.getElementById('cns').textContent='Kopf oder Zahl?';};
     S.coinFlip = function(){document.getElementById('cnd').textContent = Math.random()>0.5?'KOPF':'ZAHL';};
 
-    let m8Ans=["Ja","Nein","Vielleicht","Sicher","Niemals","Frag später"]; 
+    let m8Ans=["Ja","Nein","Vielleicht","Sicher","Niemals","Frag später"];
     S.m8Start = function(){document.getElementById('m8a').textContent='8'; document.getElementById('m8a').style.fontSize='50px';};
     S.m8Ask = function(){document.getElementById('m8a').textContent=m8Ans[Math.floor(Math.random()*m8Ans.length)];document.getElementById('m8a').style.fontSize='25px';};
 
-    let tmT=0; 
+    let tmT=0;
     S.timerStart = function(){tmT=0; document.getElementById('tmd').textContent='0.00'; document.getElementById('tmb').textContent='Start';};
     S.tmAct = function(){let b=document.getElementById('tmb'); if(tmT===0){tmT=Date.now();b.textContent='Stopp';document.getElementById('tmd').textContent='Läuft...';}else{let d=(Date.now()-tmT)/1000;document.getElementById('tmd').textContent=d.toFixed(2)+'s';app.submitScore('timer',Math.round(Math.abs(10-d)*1000));document.getElementById('tms').textContent=Math.abs(10-d)<0.15?'Perfekt!':'Daneben.';tmT=0;b.textContent='Start';}};
 
@@ -92,18 +91,18 @@ window.solo = (function(){
     let snakectx,snake=[],sdir={x:1,y:0},sfood={x:15,y:15},slock=false; let touchStartX=0, touchStartY=0;
     S.snakeDir = function(dx,dy){if(slock)return;if(dx!==0&&sdir.x===0){sdir={x:dx,y:0};slock=true;}else if(dy!==0&&sdir.y===0){sdir={x:0,y:dy};slock=true;}};
     S.snakeStart = function(){let cvs=document.getElementById('scvs');snakectx=cvs.getContext('2d');snake=[{x:10,y:10}];sdir={x:1,y:0};sfood={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)};slock=false;app.stInt(S.snakeTick,110);document.getElementById('snakes').textContent='Punkte: 0'; window.activeKeyListener = S.snakeKey; document.addEventListener('keydown',S.snakeKey);
-    cvs.ontouchstart=(e)=>{if(e.touches[0]){touchStartX=e.touches[0].clientX;touchStartY=e.touches[0].clientY;}};
-    cvs.ontouchend=(e)=>{if(!e.changedTouches[0])return;let dx=e.changedTouches[0].clientX-touchStartX, dy=e.changedTouches[0].clientY-touchStartY; if(Math.abs(dx)>Math.abs(dy)){if(Math.abs(dx)>20)S.snakeDir(dx>0?1:-1,0);}else{if(Math.abs(dy)>20)S.snakeDir(0,dy>0?1:-1);}};}; S.snakeKey = function(e){if(slock)return;if(["ArrowUp","w","W"].includes(e.key)&&sdir.y===0){sdir={x:0,y:-1};slock=true;}if(["ArrowDown","s","S"].includes(e.key)&&sdir.y===0){sdir={x:0,y:1};slock=true;}if(["ArrowLeft","a","A"].includes(e.key)&&sdir.x===0){sdir={x:-1,y:0};slock=true;}if(["ArrowRight","d","D"].includes(e.key)&&sdir.x===0){sdir={x:1,y:0};slock=true;}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();}; S.snakeTick = function(){let h={x:snake[0].x+sdir.x,y:snake[0].y+sdir.y};if(h.x<0||h.x>=20||h.y<0||h.y>=20||snake.some(s=>s.x===h.x&&s.y===h.y)){app.clrAll();document.getElementById('snakes').textContent='Game Over! Punkte: '+(snake.length-1);app.submitScore('snake',snake.length-1);return;}snake.unshift(h);if(h.x===sfood.x&&h.y===sfood.y){sfood={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)};document.getElementById('snakes').textContent='Punkte: '+(snake.length-1);}else{snake.pop();}snakectx.fillStyle='#0b1020';snakectx.fillRect(0,0,300,300);snakectx.fillStyle='#e34251';snakectx.fillRect(sfood.x*15,sfood.y*15,15,15);snakectx.fillStyle='#b8f36b';snake.forEach(s=>snakectx.fillRect(s.x*15,s.y*15,14,14));slock=false;};
+        cvs.ontouchstart=(e)=>{if(e.touches[0]){touchStartX=e.touches[0].clientX;touchStartY=e.touches[0].clientY;}};
+        cvs.ontouchend=(e)=>{if(!e.changedTouches[0])return;let dx=e.changedTouches[0].clientX-touchStartX, dy=e.changedTouches[0].clientY-touchStartY; if(Math.abs(dx)>Math.abs(dy)){if(Math.abs(dx)>20)S.snakeDir(dx>0?1:-1,0);}else{if(Math.abs(dy)>20)S.snakeDir(0,dy>0?1:-1);}};}; S.snakeKey = function(e){if(slock)return;if(["ArrowUp","w","W"].includes(e.key)&&sdir.y===0){sdir={x:0,y:-1};slock=true;}if(["ArrowDown","s","S"].includes(e.key)&&sdir.y===0){sdir={x:0,y:1};slock=true;}if(["ArrowLeft","a","A"].includes(e.key)&&sdir.x===0){sdir={x:-1,y:0};slock=true;}if(["ArrowRight","d","D"].includes(e.key)&&sdir.x===0){sdir={x:1,y:0};slock=true;}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();}; S.snakeTick = function(){let h={x:snake[0].x+sdir.x,y:snake[0].y+sdir.y};if(h.x<0||h.x>=20||h.y<0||h.y>=20||snake.some(s=>s.x===h.x&&s.y===h.y)){app.clrAll();document.getElementById('snakes').textContent='Game Over! Punkte: '+(snake.length-1);app.submitScore('snake',snake.length-1);return;}snake.unshift(h);if(h.x===sfood.x&&h.y===sfood.y){sfood={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)};document.getElementById('snakes').textContent='Punkte: '+(snake.length-1);}else{snake.pop();}snakectx.fillStyle='#0b1020';snakectx.fillRect(0,0,300,300);snakectx.fillStyle='#e34251';snakectx.fillRect(sfood.x*15,sfood.y*15,15,15);snakectx.fillStyle='#b8f36b';snake.forEach(s=>snakectx.fillRect(s.x*15,s.y*15,14,14));slock=false;};
 
     let mg=[],mgo=false,mrem=0,msFlagMode=false;
     S.msToggleFlagMode = function(){msFlagMode=!msFlagMode;let b=document.getElementById('msFlagBtn');if(b){b.textContent=msFlagMode?'🚩 Modus: Flagge setzen (Aktiv)':'⛏️ Modus: Aufdecken (Tippen zum Wechseln)';b.className=msFlagMode?'btn primary':'btn';}};
-    S.minesStart = function(){mgo=false;msFlagMode=false;let b=document.getElementById('msFlagBtn');if(b){b.textContent='⛏️ Modus: Aufdecken (Tippen zum Wechseln)';b.className='btn';}mg=Array(100).fill().map(()=>({m:Math.random()<0.15,o:false,f:false}));mrem=100-mg.filter(x=>x.m).length;document.getElementById('mss').textContent='Finde alle sicheren Felder!';S.msRender();}; S.msRender = function(){let e=document.getElementById('msb');e.innerHTML='';mg.forEach((c,i)=>{let b=document.createElement('button');b.className='mcell '+ (c.o?'open':'');if(c.o){if(c.m){b.classList.add('mine');b.textContent='💣';}else{let n=S.msAdj(i).filter(x=>mg[x].m).length;b.textContent=n>0?n:'';b.style.color=['','#66e3ff','#b8f36b','#ff80bf','#a78bfa','#e6b72d','#e34251','#fff','#fff'][n];}}else if(c.f)b.textContent='🚩';b.onclick=()=>S.msClick(i);b.oncontextmenu=(ev)=>{ev.preventDefault();if(!mgo&&!c.o){c.f=!c.f;S.msRender();}};e.append(b);});}; S.msAdj = function(i){let r=[],x=i%10,y=Math.floor(i/10);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){if(dx===0&&dy===0)continue;let nx=x+dx,ny=y+dy;if(nx>=0&&nx<10&&ny>=0&&ny<10)r.push(ny*10+nx);}return r;}; S.msClick = function(i){if(mgo||mg[i].o)return;if(msFlagMode){mg[i].f=!mg[i].f;S.msRender();return;}if(mg[i].f)return;mg[i].o=true;if(mg[i].m){mgo=true;document.getElementById('mss').textContent='BUMM!';mg.forEach(c=>{if(c.m)c.o=true;});S.msRender();return;}mrem--;let n=S.msAdj(i).filter(x=>mg[x].m).length;if(n===0)S.msAdj(i).forEach(S.msClick);if(mrem===0){mgo=true;document.getElementById('mss').textContent='Gewonnen!';app.offerCompletionBonus('Minesweeper gelöst');}S.msRender();};
+    S.minesStart = function(){mgo=false;msFlagMode=false;let b=document.getElementById('msFlagBtn');if(b){b.textContent='⛏️ Modus: Aufdecken (Tippen zum Wechseln)';b.className='btn';}mg=Array(100).fill().map(()=>({m:Math.random()<0.15,o:false,f:false}));mrem=100-mg.filter(x=>x.m).length;document.getElementById('mss').textContent='Finde alle sicheren Felder!';S.msRender();}; S.msRender = function(){let e=document.getElementById('msb');e.innerHTML='';mg.forEach((c,i)=>{let b=document.createElement('button');b.className='mcell '+ (c.o?'open':'');if(c.o){if(c.m){b.classList.add('mine');b.textContent='💣';}else{let n=S.msAdj(i).filter(x=>mg[x].m).length;b.textContent=n>0?n:'';b.style.color=['','#66e3ff','#b8f36b','#ff80bf','#a78bfa','#e6b72d','#e34251','#fff','#fff'][n];}}else if(c.f)b.textContent='🚩';b.onclick=()=>S.msClick(i);b.oncontextmenu=(ev)=>{ev.preventDefault();if(!mgo&&!c.o){c.f=!c.f;S.msRender();}};e.append(b);});}; S.msAdj = function(i){let r=[],x=i%10,y=Math.floor(i/10);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){if(dx===0&&dy===0)continue;let nx=x+dx,ny=y+dy;if(nx>=0&&nx<10&&ny>=0&&ny<10)r.push(ny*10+nx);}return r;}; S.msClick = function(i){if(mgo||mg[i].o)return;if(msFlagMode){mg[i].f=!mg[i].f;S.msRender();return;}if(mg[i].f)return;mg[i].o=true;if(mg[i].m){mgo=true;document.getElementById('mss').textContent='BUMM!';mg.forEach(c=>{if(c.m)c.o=true;});S.msRender();return;}mrem--;let n=S.msAdj(i).filter(x=>mg[x].m).length;if(n===0)S.msAdj(i).forEach(S.msClick);if(mrem===0){mgo=true;document.getElementById('mss').textContent='Gewonnen!';app.offerCompletionBonus('Minenfeld gelöst');}S.msRender();};
 
     S.rpsStart = function(){ document.getElementById('rpsu').textContent='🤔'; document.getElementById('rpso').textContent='🤔'; document.getElementById('rpss').textContent='Wähle deine Waffe!'; };
     S.rpsPlay = function(u){let c=['✊','✋','✌️'][Math.floor(Math.random()*3)];let win=(u==='✊'&&c==='✌️')||(u==='✋'&&c==='✊')||(u==='✌️'&&c==='✋');document.getElementById('rpsu').textContent=u;document.getElementById('rpso').textContent=c;document.getElementById('rpss').textContent=u===c?'Unentschieden!':(win?'Du gewinnst!':'Computer gewinnt!');};
 
-    let first=null,lock=false,found=0,moves=0; S.memoryStart = function(){let a=['🍉','🍉','🍓','🍓','🚀','🚀','🎧','🎧','🐸','🐸','🌈','🌈','⚽','⚽','🦊','🦊'].sort(()=>Math.random()-.5);first=null;lock=false;found=0;moves=0;document.getElementById('ms_status').textContent='Finde die Paare.';let e=document.getElementById('mb');e.innerHTML='';a.forEach(v=>{let b=document.createElement('button');b.textContent='?';b.dataset.v=v;b.onclick=()=>{if(lock||b.classList.contains('open'))return;b.classList.add('open');b.textContent=v;if(!first){first=b;return;}moves++;if(first.dataset.v===v){found++;first=null;document.getElementById('ms_status').textContent=`Paare ${found}/8 · Züge ${moves}`;if(found===8){document.getElementById('ms_status').textContent=`Geschafft!`;app.submitScore('memory',moves);app.offerCompletionBonus('Memory abgeschlossen');}}else{lock=true;let f=first;first=null;app.stTo(()=>{f.classList.remove('open');b.classList.remove('open');f.textContent=b.textContent='?';lock=false;},700);}};e.append(b);});};
-    
+    let first=null,lock=false,found=0,moves=0; S.memoryStart = function(){let a=['🍉','🍉','🍓','🍓','🚀','🚀','🎧','🎧','🐸','🐸','🌈','🌈','⚽','⚽','🦊','🦊'].sort(()=>Math.random()-.5);first=null;lock=false;found=0;moves=0;document.getElementById('ms_status').textContent='Finde die Paare.';let e=document.getElementById('mb');e.innerHTML='';a.forEach(v=>{let b=document.createElement('button');b.textContent='?';b.dataset.v=v;b.onclick=()=>{if(lock||b.classList.contains('open'))return;b.classList.add('open');b.textContent=v;if(!first){first=b;return;}moves++;if(first.dataset.v===v){found++;first=null;document.getElementById('ms_status').textContent=`Paare ${found}/8 · Züge ${moves}`;if(found===8){document.getElementById('ms_status').textContent=`Geschafft!`;app.submitScore('memory',moves);app.offerCompletionBonus('Paar-Suche abgeschlossen');}}else{lock=true;let f=first;first=null;app.stTo(()=>{f.classList.remove('open');b.classList.remove('open');f.textContent=b.textContent='?';lock=false;},700);}};e.append(b);});};
+
     S.diceStart = function(){ document.getElementById('df').textContent='🎲 🎲'; document.getElementById('ds').textContent='Du gegen den Computer.'; };
     S.diceRoll = function(){let a=1+Math.random()*6|0,b=1+Math.random()*6|0,c=2+(Math.random()*6|0)+(Math.random()*6|0),n=a+b;document.getElementById('df').textContent=['⚀','⚁','⚂','⚃','⚄','⚅'][a-1]+' '+['⚀','⚁','⚂','⚃','⚄','⚅'][b-1];document.getElementById('ds').textContent=`Du: ${n} · Computer: ${c} — ${n>c?'Du gewinnst!':n<c?'Computer gewinnt!':'Unentschieden!'}`;};
 
@@ -287,7 +286,7 @@ window.solo = (function(){
     };
 
 
-    // --- KLASSIKER 1: TETRIS ---
+    // --- KLASSIKER 1: BLOCKFALL ---
     const tetShapes = [
         [[1,1,1,1]],
         [[1,1],[1,1]],
@@ -324,7 +323,7 @@ window.solo = (function(){
             tetOver = true;
             app.clrAll();
             app.submitScore('tetris', tetScore);
-            if(tetScore >= 200) app.offerCompletionBonus('Tetris Runde beendet ('+tetScore+' Pkt)');
+            if(tetScore >= 200) app.offerCompletionBonus('Blockfall Runde beendet ('+tetScore+' Pkt)');
             document.getElementById('tets').textContent = `Game Over! Punkte: ${tetScore} · Reihen: ${tetLines}`;
         }
     };
@@ -359,7 +358,7 @@ window.solo = (function(){
             tetScore += [0, 100, 300, 500, 800][cleared] || (cleared*200);
             if(tetLines >= 3 && !tetBonus){
                 tetBonus = true;
-                app.offerCompletionBonus('Tetris: 3+ Reihen aufgelöst');
+                app.offerCompletionBonus('Blockfall: 3+ Reihen aufgelöst');
             }
         }
         let lvl = 1 + Math.floor(tetLines / 5);
@@ -545,13 +544,13 @@ window.solo = (function(){
             brkOver = true; app.clrAll();
             document.getElementById('brks').textContent = `🎉 Alle Blöcke zerstört! (${brkScore} Pkt)`;
             app.submitScore('breakout', brkScore);
-            app.offerCompletionBonus('Breakout komplett gelöst');
+            app.offerCompletionBonus('Ziegel-Knacker komplett gelöst');
             return;
         }
         if(brkBall.y > 420){
             brkOver = true; app.clrAll();
             app.submitScore('breakout', brkScore);
-            if(brkScore >= 100) app.offerCompletionBonus('Breakout Runde beendet');
+            if(brkScore >= 100) app.offerCompletionBonus('Ziegel-Knacker Runde beendet');
             document.getElementById('brks').textContent = `Ball verloren! Punkte: ${brkScore}`;
             return;
         }
@@ -563,7 +562,7 @@ window.solo = (function(){
         brkCtx.fillStyle = '#fff'; brkCtx.beginPath(); brkCtx.arc(brkBall.x, brkBall.y, 6, 0, Math.PI*2); brkCtx.fill();
     };
 
-    // --- KLASSIKER 4: SPACE INVADERS ---
+    // --- KLASSIKER 4: ALIEN-ABWEHR ---
     let invCtx, invShipX=165, invDir=0, invBullets=[], invAliens=[], invAlienVx=1.2, invOver=false;
     S.invMove = function(d){ invDir = d; };
     S.invShoot = function(){
@@ -618,9 +617,9 @@ window.solo = (function(){
         document.getElementById('invs').textContent = `Aliens übrig: ${rem}`;
         if(rem === 0){
             invOver = true; app.clrAll();
-            document.getElementById('invs').textContent = '🎉 Alle Space Invaders besiegt! (+5 Tickets unten gutschreiben)';
+            document.getElementById('invs').textContent = '🎉 Alle Alien-Abwehr besiegt! (+5 Tickets unten gutschreiben)';
             app.submitScore('invaders', 28 * 10 + 100);
-            app.offerCompletionBonus('Space Invaders Welle besiegt');
+            app.offerCompletionBonus('Alien-Abwehr Welle besiegt');
             return;
         }
         if(invAliens.some(a=>a.alive && a.y >= 360)){

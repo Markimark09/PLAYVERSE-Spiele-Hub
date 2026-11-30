@@ -18,7 +18,7 @@
   const TOUR_POOL = ['tetris', 'snake', 'flappy', 'neon', 'spaceshooter', 'asteroids', 'pacman', 'breakout', 'catch', 'invaders', 'mole', 'aim', 'racer'];
   const TOUR_PRIZES = [100, 60, 30];                                         // Plätze 1–3
   const TOUR_PARTICIPATION = 10;
-  const CLAN_COST = 150, CLAN_MAX = 20;
+  const CLAN_COST = 400, CLAN_MAX = 20;
   const EVENT_TYPES = {
     double_bonus: { ico: '🎟️', name: 'Doppel-Ticket-Event',  desc: 'Der Abschluss-Bonus nach Spielen zählt doppelt!' },
     double_daily: { ico: '🎁', name: 'Doppelte Tagesbelohnung', desc: 'Die tägliche Belohnung zählt doppelt!' },

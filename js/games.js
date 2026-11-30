@@ -1,4 +1,4 @@
-/* PLAYVERSE – neue Solo-Spiele: Pac-Man, Donkey Kong, Frogger, Asteroids
+/* PLAYVERSE – neue Solo-Spiele: Punkte-Jäger, Fass-Aufstieg, Teich-Hopser, Meteor-Sturm
    Wird nach solo.js geladen und hängt sich an window.solo (S.<id>Start wird von app.startSolo('<id>') aufgerufen). */
 (function(){
   const S = window.solo;
@@ -20,9 +20,9 @@
     };
   }
   const ARROWS = { ArrowLeft:[-1,0], a:[-1,0], A:[-1,0], ArrowRight:[1,0], d:[1,0], D:[1,0],
-                   ArrowUp:[0,-1], w:[0,-1], W:[0,-1], ArrowDown:[0,1], s:[0,1], S:[0,1] };
+    ArrowUp:[0,-1], w:[0,-1], W:[0,-1], ArrowDown:[0,1], s:[0,1], S:[0,1] };
 
-  // =====================================================================  PAC-MAN
+  // =====================================================================  PUNKTE-JÄGER
   const PAC_MAZE = [
     "###################",
     "#........#........#",
@@ -78,7 +78,7 @@
       pm.over = true;
       say('pacs', `Game Over! Punkte: ${pm.score}`);
       app.submitScore('pacman', pm.score);
-      if(pm.score >= 500) app.offerCompletionBonus('Pac-Man Runde beendet (' + pm.score + ' Pkt)');
+      if(pm.score >= 500) app.offerCompletionBonus('Punkte-Jäger Runde beendet (' + pm.score + ' Pkt)');
     } else { pmReset(); pmStatus(); }
   }
   function pmHit(){
@@ -126,7 +126,7 @@
     if(pm.dots <= 0){
       pm.level++; pm.score += 500;
       app.submitScore('pacman', pm.score);
-      app.offerCompletionBonus('Pac-Man Level geschafft');
+      app.offerCompletionBonus('Punkte-Jäger Level geschafft');
       pmBuild(); pmReset(); pmStatus();
     }
     pmDraw();
@@ -140,7 +140,7 @@
       else if(ch === '.'){ c.fillStyle = '#ffd9a0'; c.fillRect(x*s+s/2-1.5, y*s+s/2-1.5, 3, 3); }
       else if(ch === 'o'){ c.fillStyle = '#ffd9a0'; c.beginPath(); c.arc(x*s+s/2, y*s+s/2, 5, 0, 7); c.fill(); }
     }
-    // Pac-Man
+    // Punkte-Jäger
     const ang = pm.dir.x === 1 ? 0 : pm.dir.x === -1 ? Math.PI : pm.dir.y === 1 ? Math.PI/2 : pm.dir.y === -1 ? -Math.PI/2 : 0;
     const m = (pm.tick % 2) ? 0.08 : 0.6;
     c.fillStyle = '#ffe135'; c.beginPath();
@@ -166,7 +166,7 @@
     pmDraw();
   };
 
-  // =====================================================================  DONKEY KONG
+  // =====================================================================  FASS-AUFSTIEG
   const DK_FLOORS = [392, 316, 240, 164, 88];
   const DK_LADDERS = [ {x:250, lo:0}, {x:70, lo:1}, {x:250, lo:2}, {x:70, lo:3} ];
   let dk = null;
@@ -179,7 +179,7 @@
     if(dk.lives <= 0){
       dk.over = true; say('dks', `Game Over! Punkte: ${dk.score}`);
       app.submitScore('dk', dk.score);
-      if(dk.score >= 400) app.offerCompletionBonus('Donkey Kong Runde beendet (' + dk.score + ' Pkt)');
+      if(dk.score >= 400) app.offerCompletionBonus('Fass-Aufstieg Runde beendet (' + dk.score + ' Pkt)');
     } else { dkResetPlayer(); dkStatus(); }
   }
   function dkNear(l){ return Math.abs(dk.px - l.x) < 12; }
@@ -193,7 +193,7 @@
         if(dk.plat === 4){
           dk.score += 1000; dk.level++; dkStatus();
           app.submitScore('dk', dk.score);
-          app.offerCompletionBonus('Donkey Kong: Pauline gerettet!');
+          app.offerCompletionBonus('Fass-Aufstieg: die Prinzessin gerettet!');
           dkResetPlayer(); return;
         } else { dk.score += 50; dkStatus(); } }
       else if(dk.py >= bot){ dk.py = bot; dk.plat = l.lo; dk.climb = null; dk.onGround = true; }
@@ -262,12 +262,12 @@
     dkResetPlayer(); dkStatus();
     const map = { ArrowLeft:'left', a:'left', A:'left', ArrowRight:'right', d:'right', D:'right', ArrowUp:'up', w:'up', W:'up', ArrowDown:'down', s:'down', S:'down', ' ':'jump', z:'jump', Z:'jump' };
     bindKeys(e => { const n = map[e.key]; if(n){ dk.keys[n] = true; e.preventDefault(); } },
-             e => { const n = map[e.key]; if(n) dk.keys[n] = false; });
+        e => { const n = map[e.key]; if(n) dk.keys[n] = false; });
     app.stInt(dkTick, 20);
     dkDraw();
   };
 
-  // =====================================================================  FROGGER
+  // =====================================================================  TEICH-HOPSER
   const FG_C = 24, FG_W = 14 * FG_C, FG_ROWS = 13;
   const FG_HOMES = [1, 4, 7, 10, 13];
   let fg = null;
@@ -297,7 +297,7 @@
     if(fg.lives <= 0){
       fg.over = true; say('fgs', `Game Over! Punkte: ${fg.score}`);
       app.submitScore('frogger', fg.score);
-      if(fg.score >= 200) app.offerCompletionBonus('Frogger Runde beendet (' + fg.score + ' Pkt)');
+      if(fg.score >= 200) app.offerCompletionBonus('Teich-Hopser Runde beendet (' + fg.score + ' Pkt)');
     } else { fgResetFrog(); fgStatus(); }
   }
   function fgCheckGoal(){
@@ -309,7 +309,7 @@
     if(fg.homes.every(Boolean)){
       fg.level++; fg.score += 500; fg.homes = [false,false,false,false,false]; fgLanes();
       app.submitScore('frogger', fg.score);
-      app.offerCompletionBonus('Frogger: alle 5 Heimfelder besetzt');
+      app.offerCompletionBonus('Teich-Hopser: alle 5 Heimfelder besetzt');
     }
     fgResetFrog(); fgStatus();
   }
@@ -367,7 +367,7 @@
     fgDraw();
   };
 
-  // =====================================================================  ASTEROIDS
+  // =====================================================================  METEOR-STURM
   let as = null;
   function asRock(x, y, size){
     const r = size === 3 ? 34 : size === 2 ? 20 : 10, a = Math.random() * 6.28, sp = (0.5 + Math.random() * 0.9) * (4 - size) * 0.6;
@@ -416,13 +416,13 @@
       if(as.lives <= 0){
         as.over = true; say('asts', `Game Over! Punkte: ${as.score}`);
         app.submitScore('asteroids', as.score);
-        if(as.score >= 1000) app.offerCompletionBonus('Asteroids Runde beendet (' + as.score + ' Pkt)');
+        if(as.score >= 1000) app.offerCompletionBonus('Meteor-Sturm Runde beendet (' + as.score + ' Pkt)');
       } else { asShipReset(); asStatus(); }
     }
     if(as.rocks.length === 0 && !as.over){
       as.score += 100; as.wave++; asWave(); asStatus();
       app.submitScore('asteroids', as.score);
-      app.offerCompletionBonus('Asteroids: Welle ' + (as.wave - 1) + ' geschafft');
+      app.offerCompletionBonus('Meteor-Sturm: Welle ' + (as.wave - 1) + ' geschafft');
     }
     asDraw();
   }
@@ -455,7 +455,7 @@
     asShipReset(); asWave(); asStatus();
     const map = { ArrowLeft:'left', a:'left', A:'left', ArrowRight:'right', d:'right', D:'right', ArrowUp:'up', w:'up', W:'up', ' ':'fire' };
     bindKeys(e => { const n = map[e.key]; if(n){ as.keys[n] = true; e.preventDefault(); } },
-             e => { const n = map[e.key]; if(n) as.keys[n] = false; });
+        e => { const n = map[e.key]; if(n) as.keys[n] = false; });
     app.stInt(asTick, 16);
     asDraw();
   };
