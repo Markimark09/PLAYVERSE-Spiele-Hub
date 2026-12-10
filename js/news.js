@@ -6,6 +6,8 @@
 
   // ---- Hier neue Einträge oben ergänzen (ts = Date.UTC(Jahr, Monat-1, Tag, Stunde)) ----
   const BUILTIN = [
+    { ts: Date.UTC(2026, 10, 27, 12), tag: 'NEU',    title: 'Jetzt in 3D: Panzer-Arena und Kart-Rennen',
+      text: 'Zwei echte 3D-Mehrspieler-Spiele für 2–6 Spieler: In der Panzer-Arena 3D kämpft ihr um Abschüsse, beim Kart-Rennen 3D rast ihr 3 Runden über eine zufällige Strecke. Dazu: private Nachrichten, Tickets verschenken, Benachrichtigungen und Emotes im Raum.' },
     { ts: Date.UTC(2026, 10, 17, 12), tag: 'NEU',    title: 'Clan-Bosse, Neon-Sprint, Schläger-Duell & Lichtband-Duell',
       text: 'Jede Woche wartet auf jeden Clan ein Boss – sein Schaden ist die XP aller Mitglieder, die Belohnung gibt es für alle. Dazu das Rennspiel Neon-Sprint (Solo) sowie Schläger-Duell (2 Spieler) und Lichtband-Duell (2–4 Spieler) in Echtzeit!' },
     { ts: Date.UTC(2026, 10, 16, 12), tag: 'NEU',    title: 'Meisterschaft & Prestige',
