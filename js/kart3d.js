@@ -215,7 +215,7 @@
       let cv = $('kcGL');
       if(!cv){
         og.innerHTML = `<div style="text-align:center"><div id="kcInfo" style="margin-bottom:8px"></div>
-          <div class="wrap3d" style="position:relative;display:inline-block;max-width:100%;line-height:0"><canvas id="kcGL" width="640" height="400" style="max-width:100%;border-radius:12px;border:1px solid #2a3560;touch-action:none"></canvas><canvas id="kcHud" width="640" height="400" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none"></canvas></div>
+          <div class="wrap3d" style="position:relative;display:inline-block;max-width:100%;line-height:0"><canvas id="kcGL" width="640" height="400" style="display:block;margin:0;max-width:100%;border-radius:12px;border:1px solid #2a3560;touch-action:none"></canvas><canvas id="kcHud" width="640" height="400" style="position:absolute;left:0;top:0;width:100%;height:100%;margin:0;border:0;border-radius:12px;background:transparent;pointer-events:none"></canvas></div>
           <div class="row" style="justify-content:center;gap:6px;margin-top:8px;flex-wrap:wrap">
             ${[['left', '⬅️ Links'], ['gas', '⬆️ Gas'], ['brake', '⬇️ Bremse'], ['right', 'Rechts ➡️']].map(([k, l]) => `<button type="button" class="btn" onpointerdown="boards.kcKey('${k}',true)" onpointerup="boards.kcKey('${k}',false)" onpointerleave="boards.kcKey('${k}',false)">${l}</button>`).join('')}
             <button type="button" class="btn" id="kcAuto" onclick="boards.kcAuto()">⚙️ Auto-Gas: an</button></div>
