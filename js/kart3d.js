@@ -111,7 +111,7 @@
     return M;
   }
   function setupRace(d){
-    kc.seed = d.seed; kc.tr = kcTrack(d.seed); kc.mesh = build(kc.R, kc.tr);
+    kc.seed = d.seed; kc.tr = kcTrack(d.seed); kc.mesh = kc.R ? build(kc.R, kc.tr) : null;
     const order = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'].filter(p => d.players && d.players[p]), slot = Math.max(0, order.indexOf(kc.M.player));
     kc.me = kcGrid(kc.tr, slot); kc.vis = {}; kc.cam = null; kc.t0 = Number(d.t0) || 0; kc.over = false;
   }
@@ -119,7 +119,9 @@
     if(!kc.raf) return; const cv = $('kcGL');
     if(!cv || !document.body.contains(cv)){ kc.raf = 0; return; }
     kc.raf = requestAnimationFrame(frame);
-    const d = window.td; if(!d || !kc.R || !kc.M) return;
+    const d = window.td; if(!d || !kc.M) return;
+    if(kc.R && kc.R.lost){ const h = $('kcHud'), c = h.getContext('2d'); c.clearRect(0, 0, h.width, h.height); c.fillStyle = '#05060fcc'; c.fillRect(0, h.height / 2 - 30, h.width, 60); c.fillStyle = '#fff'; c.font = 'bold 18px sans-serif'; c.textAlign = 'center'; c.fillText('Grafik wird vom Gerät neu gestartet …', h.width / 2, h.height / 2 + 6); c.textAlign = 'start'; return; }
+    if(kc.R && kc.R.restored){ kc.R.restored = false; const nr = gl3d.create($('kcGL')); if(nr){ kc.R = nr; if(kc.tr) kc.mesh = build(nr, kc.tr); } else { kc.R = null; kc.mesh = null; } }
     if(!d.started && kc.tr){ kc.tr = null; kc.seed = null; kc.me = null; kc.cam = null; kc.over = false; }
     if(d.started && d.seed && kc.seed !== d.seed) setupRace(d);
     const app = window.app, now = app ? app.now() : Date.now(), dt = Math.min(0.05, ((ts || performance.now()) - (kc.last || ts || 0)) / 1000) || 0.016; kc.last = ts || performance.now();
@@ -144,17 +146,8 @@
     }
     draw(d, now);
   }
-  function draw(d, now){
-    const R = kc.R, g = gl3d.M, hud = $('kcHud'), c = hud.getContext('2d'); c.clearRect(0, 0, hud.width, hud.height);
-    if(!(d.started && kc.tr && kc.me)){ R.setWorld({ fog: [0.55, 0.78, 0.96] }); R.setCamera([0, 60, 80], [0, 0, 0], 55); R.begin(); c.fillStyle = '#05060fb0'; c.fillRect(0, hud.height / 2 - 28, hud.width, 56); c.fillStyle = '#fff'; c.font = 'bold 22px sans-serif'; c.textAlign = 'center'; c.fillText('Warte auf den Start …', hud.width / 2, hud.height / 2 + 8); c.textAlign = 'start'; return; }
-    const me = kc.me, tr = kc.tr, M = kc.mesh, f = [Math.sin(me.a), Math.cos(me.a)];
-    const cam = [me.x - f[0] * 11, 5.2 + me.v * 0.02, me.z - f[1] * 11]; kc.cam = kc.cam || cam.slice(); for(let i = 0; i < 3; i++) kc.cam[i] += (cam[i] - kc.cam[i]) * 0.18;
-    R.setWorld({ fog: [0.62, 0.8, 0.96], fogNear: 90, fogFar: 260 }); R.setCamera(kc.cam, [me.x + f[0] * 8, 1.5, me.z + f[1] * 8], 66 + clamp(me.v / VMAX, 0, 1.4) * 8); R.begin();
-    R.draw(M.ground, g.trs(0, -0.05, 0, 0)); R.draw(M.road, g.identity()); R.draw(M.posts, g.identity()); R.draw(M.trees, g.identity()); R.draw(M.gate, g.identity());
-    const names = {}; ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'].forEach(p => { if(d.players && d.players[p]) names[p] = d.players[p]; });
-    const mine = kc.M.player;
-    R.draw(M.kart[mine], g.trs(me.x, 0, me.z, me.a, 1, me.hit > 0 ? 0.08 : 0), me.bst > 0 ? [1.5, 1.4, 1] : [1, 1, 1]);
-    Object.keys(kc.vis).forEach(p => { const v = kc.vis[p]; R.draw(M.kart[p], g.trs(v.x, 0, v.z, v.a)); const q = R.project([v.x, 2.8, v.z]); if(q.ok && q.w < 90){ c.fillStyle = CSS[p]; c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.fillText(names[p] || p, q.x, q.y); c.textAlign = 'start'; } });
+  // gemeinsame Anzeige (Platz, Runde, Tempo, Minikarte, Countdown, Ziel) – für 3D- und 2D-Ansicht
+  function hudBase(c, hud, d, now, me, tr, f, mine){
     // --- HUD
     const all = [{ p: mine, k: me }].concat(Object.keys(kc.vis).map(p => ({ p, k: { lap: kc.vis[p].lap || 0, i: kc.vis[p].i || 0, maxProg: kc.vis[p].pg, fin: kc.vis[p].fin || 0 } })));
     const rank = kcRank(all.map(o => Object.assign({ p: o.p }, o.k))), pos = rank.findIndex(o => o.p === mine) + 1;
@@ -172,6 +165,36 @@
     if(me.fin){ c.fillStyle = '#05060fcc'; c.fillRect(0, hud.height / 2 - 40, hud.width, 80); c.fillStyle = '#ffd36b'; c.font = 'bold 26px sans-serif'; c.fillText('Ziel! ' + pos + '. Platz · ' + (me.fin / 1000).toFixed(2) + ' s', hud.width / 2, hud.height / 2 + 9); }
     else if(kc.over){ c.fillStyle = '#05060fb0'; c.fillRect(0, hud.height / 2 - 34, hud.width, 68); c.fillStyle = '#ffd36b'; c.font = 'bold 24px sans-serif'; c.fillText(d.status || '', hud.width / 2, hud.height / 2 + 9); }
     c.textAlign = 'start';
+  }
+  // Einfache 2D-Ansicht von oben (mit dem eigenen Kart in der Mitte), wenn das Gerät kein WebGL kann
+  function drawFlat(d, now){
+    const hud = $('kcHud'), c = hud.getContext('2d'), W = hud.width, H = hud.height; c.clearRect(0, 0, W, H);
+    c.fillStyle = '#1d4a2b'; c.fillRect(0, 0, W, H);
+    if(!(d.started && kc.tr && kc.me)){ c.fillStyle = '#05060fb0'; c.fillRect(0, H / 2 - 28, W, 56); c.fillStyle = '#fff'; c.font = 'bold 22px sans-serif'; c.textAlign = 'center'; c.fillText('Warte auf den Start …', W / 2, H / 2 + 8); c.textAlign = 'start'; return; }
+    const me = kc.me, tr = kc.tr, S = 3.4, X = x => W / 2 + (x - me.x) * S, Y = z => H / 2 - (z - me.z) * S, mine = kc.M.player, f = [Math.sin(me.a), Math.cos(me.a)];
+    const path = () => { c.beginPath(); tr.pts.forEach((q, i) => { i ? c.lineTo(X(q.x), Y(q.z)) : c.moveTo(X(q.x), Y(q.z)); }); c.closePath(); };
+    c.lineJoin = 'round'; path(); c.lineWidth = (WIDTH + 3.2) * S; c.strokeStyle = '#e8e8ee'; c.stroke(); path(); c.lineWidth = WIDTH * S; c.strokeStyle = '#3c4157'; c.stroke();
+    path(); c.lineWidth = 2; c.setLineDash([14, 16]); c.strokeStyle = '#e8e0b0'; c.stroke(); c.setLineDash([]);
+    tr.pads.forEach(pi => { const q = tr.pts[pi]; c.fillStyle = '#ffd42a'; c.beginPath(); c.arc(X(q.x), Y(q.z), 6 * S, 0, 7); c.fill(); });
+    const s0 = tr.pts[0], n0 = tr.nor[0]; c.strokeStyle = '#fff'; c.lineWidth = 6; c.setLineDash([8, 8]); c.beginPath(); c.moveTo(X(s0.x + n0.x * WIDTH / 2), Y(s0.z + n0.z * WIDTH / 2)); c.lineTo(X(s0.x - n0.x * WIDTH / 2), Y(s0.z - n0.z * WIDTH / 2)); c.stroke(); c.setLineDash([]);
+    const names = {}; ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'].forEach(p => { if(d.players && d.players[p]) names[p] = d.players[p]; });
+    const kart = (p, x, z, a, mark) => { c.save(); c.translate(X(x), Y(z)); c.rotate(a); c.fillStyle = CSS[p]; c.fillRect(-1.1 * S, -2 * S, 2.2 * S, 4 * S); c.fillStyle = '#111'; c.fillRect(-1.4 * S, -1.6 * S, 0.5 * S, 1.2 * S); c.fillRect(0.9 * S, -1.6 * S, 0.5 * S, 1.2 * S); c.fillRect(-1.4 * S, 0.8 * S, 0.5 * S, 1.2 * S); c.fillRect(0.9 * S, 0.8 * S, 0.5 * S, 1.2 * S); c.restore(); if(!mark){ c.fillStyle = CSS[p]; c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.fillText(names[p] || p, X(x), Y(z) - 3 * S); c.textAlign = 'start'; } };
+    Object.keys(kc.vis).forEach(p => kart(p, kc.vis[p].x, kc.vis[p].z, kc.vis[p].a, false)); kart(mine, me.x, me.z, me.a, true);
+    hudBase(c, hud, d, now, me, tr, f, mine);
+  }
+  function draw(d, now){
+    if(!kc.R){ drawFlat(d, now); return; }
+    const R = kc.R, g = gl3d.M, hud = $('kcHud'), c = hud.getContext('2d'); c.clearRect(0, 0, hud.width, hud.height);
+    if(!(d.started && kc.tr && kc.me)){ R.setWorld({ fog: [0.55, 0.78, 0.96] }); R.setCamera([0, 60, 80], [0, 0, 0], 55); R.begin(); c.fillStyle = '#05060fb0'; c.fillRect(0, hud.height / 2 - 28, hud.width, 56); c.fillStyle = '#fff'; c.font = 'bold 22px sans-serif'; c.textAlign = 'center'; c.fillText('Warte auf den Start …', hud.width / 2, hud.height / 2 + 8); c.textAlign = 'start'; return; }
+    const me = kc.me, tr = kc.tr, M = kc.mesh, f = [Math.sin(me.a), Math.cos(me.a)];
+    const cam = [me.x - f[0] * 11, 5.2 + me.v * 0.02, me.z - f[1] * 11]; kc.cam = kc.cam || cam.slice(); for(let i = 0; i < 3; i++) kc.cam[i] += (cam[i] - kc.cam[i]) * 0.18;
+    R.setWorld({ fog: [0.62, 0.8, 0.96], fogNear: 90, fogFar: 260 }); R.setCamera(kc.cam, [me.x + f[0] * 8, 1.5, me.z + f[1] * 8], 66 + clamp(me.v / VMAX, 0, 1.4) * 8); R.begin();
+    R.draw(M.ground, g.trs(0, -0.05, 0, 0)); R.draw(M.road, g.identity()); R.draw(M.posts, g.identity()); R.draw(M.trees, g.identity()); R.draw(M.gate, g.identity());
+    const names = {}; ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'].forEach(p => { if(d.players && d.players[p]) names[p] = d.players[p]; });
+    const mine = kc.M.player;
+    R.draw(M.kart[mine], g.trs(me.x, 0, me.z, me.a, 1, me.hit > 0 ? 0.08 : 0), me.bst > 0 ? [1.5, 1.4, 1] : [1, 1, 1]);
+    Object.keys(kc.vis).forEach(p => { const v = kc.vis[p]; R.draw(M.kart[p], g.trs(v.x, 0, v.z, v.a)); const q = R.project([v.x, 2.8, v.z]); if(q.ok && q.w < 90){ c.fillStyle = CSS[p]; c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.fillText(names[p] || p, q.x, q.y); c.textAlign = 'start'; } });
+    hudBase(c, hud, d, now, me, tr, f, mine);
   }
   function bindInput(){
     if(kc.bound) return; kc.bound = true;
@@ -200,13 +223,13 @@
           <div class="muted" style="font-size:12px;margin-top:6px">←/→ (A/D) lenken, ↑/W Gas, ↓/S Bremse. Gelbe Felder geben Boost, neben der Straße bremst das Gras. ${LAPS} Runden – wer zuerst im Ziel ist, gewinnt!</div></div>`;
         cv = $('kcGL');
         try { kc.R = gl3d.create(cv); } catch(e) { kc.R = null; console.warn('[PLAYVERSE] WebGL:', e); }
-        if(!kc.R) $('kcInfo').innerHTML = '<div style="color:var(--red,#ff526f)">⚠️ Dein Gerät/Browser unterstützt kein WebGL – die 3D-Spiele laufen hier leider nicht.</div>';
+        kc.warn = kc.R ? '' : '<div style="color:#ffb347;font-size:13px;margin-bottom:6px">⚠️ 3D-Grafik (WebGL) ist auf diesem Gerät nicht verfügbar – du fährst in der einfachen 2D-Ansicht von oben.<details style="font-size:11px;color:#aeb9e8"><summary>Diagnose anzeigen</summary><pre style="white-space:pre-wrap;text-align:left">' + esc(gl3d.diagnose()) + '</pre></details></div>';
         kc.seed = null; kc.tr = null; kc.me = null; kc.cam = null; kc.autoGas = true;
       }
       kc.M = M; kc.d = d; bindInput();
-      if(kc.R && !kc.raf) kc.raf = requestAnimationFrame(frame);
+      if(!kc.raf) kc.raf = requestAnimationFrame(frame);
       const keys = Object.keys(d.players || {}).sort(), over = /gewinnt/.test(d.status || '');
-      if(kc.R) $('kcInfo').innerHTML = keys.map(p => `<span style="color:${CSS[p]};margin:0 6px">● ${esc(nameOf(d, p))}${p === M.player ? ' (du)' : ''}</span>`).join('');
+      $('kcInfo').innerHTML = (kc.warn || '') + keys.map(p => `<span style="color:${CSS[p]};margin:0 6px">● ${esc(nameOf(d, p))}${p === M.player ? ' (du)' : ''}</span>`).join('');
       const running = d.started && !over;
       $('kcCtl').innerHTML = running ? '' : (M.player === 'p1'
         ? (keys.length >= 2 ? `<button class="btn primary" onclick="multi.po('b_kart_start')">▶ ${over ? 'Neues Rennen' : 'Rennen starten'} (${keys.length} Spieler)</button>` : `<div class="muted">Warte auf mindestens einen Mitspieler … Code: <b>${esc(M.roomCode)}</b></div>`)
