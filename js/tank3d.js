@@ -100,7 +100,7 @@
     return M;
   }
   function setupArena(d){
-    ta.seed = d.seed; ta.arena = arenaGen(d.seed); ta.meshes = build(ta.R, ta.arena);
+    ta.seed = d.seed; ta.arena = arenaGen(d.seed); ta.meshes = ta.R ? build(ta.R, ta.arena) : null;
     const order = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'].filter(p => d.players && d.players[p]), idx = Math.max(0, order.indexOf(ta.M.player));
     ta.me = newTank(ta.arena.spawns[idx % 6]); ta.me.name = nameOf(d, ta.M.player);
     ta.vis = {}; ta.shots = {}; ta.consumed = new Set(); ta.sentKills = new Set(); ta.over = false; ta.fx = [];
@@ -135,7 +135,9 @@
     if(!ta.raf) return; const cv = $('tkGL');
     if(!cv || !document.body.contains(cv)){ ta.raf = 0; return; }
     ta.raf = requestAnimationFrame(frame);
-    const d = window.td; if(!d || !ta.R || !ta.M) return;
+    const d = window.td; if(!d || !ta.M) return;
+    if(ta.R && ta.R.lost){ const h = $('tkHud'), c = h.getContext('2d'); c.clearRect(0, 0, h.width, h.height); c.fillStyle = '#05060fcc'; c.fillRect(0, h.height / 2 - 30, h.width, 60); c.fillStyle = '#fff'; c.font = 'bold 18px sans-serif'; c.textAlign = 'center'; c.fillText('Grafik wird vom Gerät neu gestartet …', h.width / 2, h.height / 2 + 6); c.textAlign = 'start'; return; }
+    if(ta.R && ta.R.restored){ ta.R.restored = false; const nr = gl3d.create($('tkGL')); if(nr){ ta.R = nr; if(ta.arena) ta.meshes = build(nr, ta.arena); } else { ta.R = null; ta.meshes = null; } }
     if(!d.started && ta.arena){ ta.arena = null; ta.seed = null; ta.me = null; ta.over = false; ta.cam = null; }
     if(d.started && d.seed && ta.seed !== d.seed) setupArena(d);
     const app = window.app, now = app ? app.now() : Date.now(), dt = Math.min(0.05, ((ts || performance.now()) - (ta.last || ts || 0)) / 1000) || 0.016; ta.last = ts || performance.now();
@@ -169,7 +171,42 @@
     }
     draw(d, now);
   }
+  // gemeinsame Anzeige (Punktestand, Lebenspunkte, Abschussliste, Hinweise) – für 3D- und 2D-Ansicht
+  function hudBase(c, hud, d, now, me, names){
+    const sc = scoresOf(d.kl); c.font = 'bold 13px sans-serif';
+    Object.keys(names).forEach((p, i) => { c.fillStyle = '#000a'; c.fillRect(8, 8 + i * 20, 150, 18); c.fillStyle = CSS[p]; c.fillText((names[p] + '').slice(0, 12) + ': ' + (sc.kills[p] || 0) + ' ✕ / ' + (sc.deaths[p] || 0) + ' ☠', 14, 22 + i * 20); });
+    c.fillStyle = '#000a'; c.fillRect(8, hud.height - 30, 160, 22); c.fillStyle = me.hp > 50 ? '#b8f36b' : me.hp > 25 ? '#ffd36b' : '#ff5d73'; c.fillRect(10, hud.height - 28, 156 * clamp(me.hp / HP, 0, 1), 18); c.fillStyle = '#fff'; c.fillText('HP ' + Math.max(0, me.hp), 14, hud.height - 14);
+    const feed = Object.keys(d.kl || {}).map(id => d.kl[id]).filter(e => e && now - Number(e.ts) < 6000).slice(-4); c.textAlign = 'right'; feed.forEach((e, i) => { c.fillStyle = '#000a'; c.fillRect(hud.width - 190, 8 + i * 20, 182, 18); c.fillStyle = '#fff'; c.fillText((names[e.k] || e.k) + ' ✕ ' + (names[e.v] || e.v), hud.width - 14, 22 + i * 20); }); c.textAlign = 'start';
+    c.textAlign = 'center'; c.font = 'bold 26px sans-serif';
+    if(ta.over){ c.fillStyle = '#05060fcc'; c.fillRect(0, hud.height / 2 - 34, hud.width, 68); c.fillStyle = '#ffd36b'; c.fillText(d.status || 'Spiel vorbei', hud.width / 2, hud.height / 2 + 9); }
+    else if(!me.al){ c.fillStyle = '#05060f99'; c.fillRect(0, hud.height / 2 - 30, hud.width, 60); c.fillStyle = '#fff'; c.fillText('Zerstört! Rückkehr in ' + Math.max(0, Math.ceil((me.respawnAt - now) / 1000)) + ' …', hud.width / 2, hud.height / 2 + 9); }
+    c.textAlign = 'start';
+  }
+  // Einfache 2D-Ansicht von oben, wenn das Gerät kein WebGL kann – das Spiel bleibt voll spielbar
+  function drawFlat(d, now){
+    const hud = $('tkHud'), c = hud.getContext('2d'), W = hud.width, H = hud.height; c.clearRect(0, 0, W, H);
+    c.fillStyle = '#16351f'; c.fillRect(0, 0, W, H);
+    const started = d.started && ta.arena && ta.me;
+    if(!started){ c.fillStyle = '#05060fb0'; c.fillRect(0, H / 2 - 28, W, 56); c.fillStyle = '#fff'; c.font = 'bold 22px sans-serif'; c.textAlign = 'center'; c.fillText('Warte auf den Start …', W / 2, H / 2 + 8); c.textAlign = 'start'; return; }
+    const S = H / (HALF * 2 + 6), X = x => W / 2 + x * S, Y = z => H / 2 - z * S, me = ta.me;
+    c.fillStyle = '#2b5a36'; c.fillRect(X(-HALF), Y(HALF), HALF * 2 * S, HALF * 2 * S); c.strokeStyle = '#9aa1b8'; c.lineWidth = 4; c.strokeRect(X(-HALF), Y(HALF), HALF * 2 * S, HALF * 2 * S);
+    ta.arena.obs.forEach(o => { c.fillStyle = o.c < 0.5 ? '#b5815c' : '#8b93ab'; c.fillRect(X(o.x - o.hx), Y(o.z + o.hz), o.hx * 2 * S, o.hz * 2 * S); });
+    const names = {}; ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'].forEach(p => { if(d.players && d.players[p]) names[p] = d.players[p]; });
+    Object.keys(ta.shots).forEach(id => { if(ta.consumed.has(id)) return; const s2 = ta.shots[id]; if(!shotAlive(s2, now, ta.arena)) return; const q = shotAt(s2, now); c.fillStyle = '#ffe680'; c.beginPath(); c.arc(X(q.x), Y(q.z), 3.5, 0, 7); c.fill(); });
+    const tank = (p, x, z, a, t, alive, hp) => {
+      c.save(); c.translate(X(x), Y(z));
+      if(!alive){ c.strokeStyle = '#222'; c.lineWidth = 3; c.beginPath(); c.moveTo(-8, -8); c.lineTo(8, 8); c.moveTo(8, -8); c.lineTo(-8, 8); c.stroke(); c.restore(); return; }
+      c.rotate(a); c.fillStyle = CSS[p]; c.fillRect(-1.1 * S, -1.6 * S, 2.2 * S, 3.2 * S); c.fillStyle = '#1c1f2a'; c.fillRect(-1.45 * S, -1.7 * S, 0.45 * S, 3.4 * S); c.fillRect(1.0 * S, -1.7 * S, 0.45 * S, 3.4 * S); c.rotate(-a);
+      c.rotate(a + t); c.strokeStyle = '#111'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -3.4 * S); c.stroke(); c.restore();
+      c.fillStyle = '#000a'; c.fillRect(X(x) - 16, Y(z) - 3 * S - 6, 32, 5); c.fillStyle = hp > 50 ? '#b8f36b' : hp > 25 ? '#ffd36b' : '#ff5d73'; c.fillRect(X(x) - 16, Y(z) - 3 * S - 6, 32 * clamp(hp / HP, 0, 1), 5);
+      c.fillStyle = CSS[p]; c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.fillText(names[p] || p, X(x), Y(z) - 3 * S - 10); c.textAlign = 'start';
+    };
+    Object.keys(ta.vis).forEach(p => { const v = ta.vis[p]; tank(p, v.x, v.z, v.a, v.t, v.al, v.hp); });
+    if(me.al ? (me.inv <= 0 || Math.floor(now / 90) % 2) : true) tank(ta.M.player, me.x, me.z, me.a, me.t, me.al, me.hp);
+    hudBase(c, hud, d, now, me, names);
+  }
   function draw(d, now){
+    if(!ta.R){ drawFlat(d, now); return; }
     const R = ta.R, M = ta.meshes, g = gl3d.M, hud = $('tkHud'), c = hud.getContext('2d'); c.clearRect(0, 0, hud.width, hud.height);
     const started = d.started && ta.arena && ta.me;
     if(!started){ R.setCamera([0, 40, 50], [0, 0, 0], 55); R.begin([0.5, 0.74, 0.95]); c.fillStyle = '#05060fb0'; c.fillRect(0, hud.height / 2 - 28, hud.width, 56); c.fillStyle = '#fff'; c.font = 'bold 22px sans-serif'; c.textAlign = 'center'; c.fillText('Warte auf den Start …', hud.width / 2, hud.height / 2 + 8); c.textAlign = 'start'; return; }
@@ -190,14 +227,7 @@
     Object.keys(ta.vis).forEach(p => tag(p, ta.vis[p].x, ta.vis[p].z, ta.vis[p].hp, ta.vis[p].al));
     // Fadenkreuz in Zielrichtung
     const aim = R.project([me.x + Math.sin(me.a + me.t) * 22, 1.2, me.z + Math.cos(me.a + me.t) * 22]); if(aim.ok && me.al){ c.strokeStyle = '#ffffffcc'; c.lineWidth = 2; c.beginPath(); c.arc(aim.x, aim.y, 9, 0, 7); c.moveTo(aim.x - 14, aim.y); c.lineTo(aim.x + 14, aim.y); c.moveTo(aim.x, aim.y - 14); c.lineTo(aim.x, aim.y + 14); c.stroke(); }
-    const sc = scoresOf(d.kl); c.font = 'bold 13px sans-serif';
-    Object.keys(names).forEach((p, i) => { c.fillStyle = '#000a'; c.fillRect(8, 8 + i * 20, 150, 18); c.fillStyle = CSS[p]; c.fillText((names[p] + '').slice(0, 12) + ': ' + (sc.kills[p] || 0) + ' ✕ / ' + (sc.deaths[p] || 0) + ' ☠', 14, 22 + i * 20); });
-    c.fillStyle = '#000a'; c.fillRect(8, hud.height - 30, 160, 22); c.fillStyle = me.hp > 50 ? '#b8f36b' : me.hp > 25 ? '#ffd36b' : '#ff5d73'; c.fillRect(10, hud.height - 28, 156 * clamp(me.hp / HP, 0, 1), 18); c.fillStyle = '#fff'; c.fillText('HP ' + Math.max(0, me.hp), 14, hud.height - 14);
-    const feed = Object.keys(d.kl || {}).map(id => d.kl[id]).filter(e => e && now - Number(e.ts) < 6000).slice(-4); c.textAlign = 'right'; feed.forEach((e, i) => { c.fillStyle = '#000a'; c.fillRect(hud.width - 190, 8 + i * 20, 182, 18); c.fillStyle = '#fff'; c.fillText((names[e.k] || e.k) + ' ✕ ' + (names[e.v] || e.v), hud.width - 14, 22 + i * 20); }); c.textAlign = 'start';
-    c.textAlign = 'center'; c.font = 'bold 26px sans-serif';
-    if(ta.over){ c.fillStyle = '#05060fcc'; c.fillRect(0, hud.height / 2 - 34, hud.width, 68); c.fillStyle = '#ffd36b'; c.fillText(d.status || 'Spiel vorbei', hud.width / 2, hud.height / 2 + 9); }
-    else if(!me.al){ c.fillStyle = '#05060f99'; c.fillRect(0, hud.height / 2 - 30, hud.width, 60); c.fillStyle = '#fff'; c.fillText('Zerstört! Rückkehr in ' + Math.max(0, Math.ceil((me.respawnAt - now) / 1000)) + ' …', hud.width / 2, hud.height / 2 + 9); }
-    c.textAlign = 'start';
+    hudBase(c, hud, d, now, me, names);
   }
   function bindInput(){
     if(ta.bound) return; ta.bound = true;
@@ -225,14 +255,14 @@
           <div class="muted" style="font-size:12px;margin-top:6px">W/S fahren, A/D lenken, Q/E Turm drehen, Leertaste feuert. Wer zuerst ${KILL_LIMIT} Abschüsse hat, gewinnt. Deckung hinter den Blöcken hilft!</div></div>`;
         cv = $('tkGL');
         try { ta.R = gl3d.create(cv); } catch(e) { ta.R = null; console.warn('[PLAYVERSE] WebGL:', e); }
-        if(!ta.R){ $('tkInfo').innerHTML = '<div style="color:var(--red,#ff526f)">⚠️ Dein Gerät/Browser unterstützt kein WebGL – die 3D-Spiele laufen hier leider nicht.</div>'; }
+        ta.warn = ta.R ? '' : '<div style="color:#ffb347;font-size:13px;margin-bottom:6px">⚠️ 3D-Grafik (WebGL) ist auf diesem Gerät nicht verfügbar – du spielst die einfache 2D-Ansicht von oben.<details style="font-size:11px;color:#aeb9e8"><summary>Diagnose anzeigen</summary><pre style="white-space:pre-wrap;text-align:left">' + esc(gl3d.diagnose()) + '</pre></details></div>';
         ta.seed = null; ta.arena = null; ta.me = null; ta.cam = null;
         ta.meshes = null;
       }
       ta.M = M; ta.d = d; bindInput();
-      if(ta.R && !ta.raf){ ta.raf = requestAnimationFrame(frame); }
+      if(!ta.raf) ta.raf = requestAnimationFrame(frame);
       const keys = Object.keys(d.players || {}).sort(), over = /gewinnt/.test(d.status || '');
-      $('tkInfo').innerHTML = ta.R ? keys.map(p => `<span style="color:${CSS[p]};margin:0 6px">● ${esc(nameOf(d, p))}${p === M.player ? ' (du)' : ''}</span>`).join('') : $('tkInfo').innerHTML;
+      $('tkInfo').innerHTML = (ta.warn || '') + keys.map(p => `<span style="color:${CSS[p]};margin:0 6px">● ${esc(nameOf(d, p))}${p === M.player ? ' (du)' : ''}</span>`).join('');
       const running = d.started && !over;
       $('tkCtl').innerHTML = running ? '' : (M.player === 'p1'
         ? (keys.length >= 2 ? `<button class="btn primary" onclick="multi.po('b_tank_start')">▶ ${over ? 'Neues Gefecht' : 'Gefecht starten'} (${keys.length} Spieler)</button>` : `<div class="muted">Warte auf mindestens einen Mitspieler … Code: <b>${esc(M.roomCode)}</b></div>`)
