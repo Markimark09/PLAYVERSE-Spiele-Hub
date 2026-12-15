@@ -168,3 +168,7 @@ html[data-theme]:not([data-theme="default"]) .blob{opacity:.35}
 .emote-bubble{position:absolute;top:-40px;padding:6px 12px;border-radius:999px;background:#151b33ee;border:1px solid #66e3ff88;font-size:22px;animation:emoteUp 2.6s ease-out forwards;white-space:nowrap}
 .emote-who{font-size:11px;color:#aeb9e8;margin-right:4px}
 @keyframes emoteUp{0%{opacity:0;transform:translateY(20px) scale(.7)}12%{opacity:1;transform:translateY(0) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translateY(-70px) scale(1)}}
+
+/* Paket 11: 3D-Spiele – die globale canvas-Regel (dunkler Hintergrund, Rand, Außenabstand) darf die durchsichtige Anzeige-Ebene nicht verdecken */
+.wrap3d canvas{margin:0 !important}
+.wrap3d canvas + canvas{background:transparent !important;border:0 !important;position:absolute !important;left:0 !important;top:0 !important}
