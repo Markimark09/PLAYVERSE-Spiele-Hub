@@ -85,12 +85,20 @@ window.gl3d = (function(){
   // ======================================================  Renderer
   const VS = `attribute vec3 aPos;attribute vec3 aNor;attribute vec3 aCol;uniform mat4 uMVP;uniform mat4 uModel;varying vec3 vNor;varying vec3 vCol;varying vec3 vWorld;
     void main(){vec4 w=uModel*vec4(aPos,1.0);vWorld=w.xyz;vNor=mat3(uModel)*aNor;vCol=aCol;gl_Position=uMVP*vec4(aPos,1.0);}`;
-  const FS = `precision mediump float;varying vec3 vNor;varying vec3 vCol;varying vec3 vWorld;uniform vec3 uTint;uniform vec3 uLight;uniform float uAmb;uniform vec3 uFogCol;uniform float uFogNear;uniform float uFogFar;uniform vec3 uEye;
+  const FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec3 vNor;varying vec3 vCol;varying vec3 vWorld;uniform vec3 uTint;uniform vec3 uLight;uniform float uAmb;uniform vec3 uFogCol;uniform float uFogNear;uniform float uFogFar;uniform vec3 uEye;
     void main(){vec3 n=normalize(vNor);float d=max(dot(n,normalize(-uLight)),0.0);vec3 c=vCol*uTint*(uAmb+(1.0-uAmb)*d);float f=clamp((distance(vWorld,uEye)-uFogNear)/(uFogFar-uFogNear),0.0,1.0);gl_FragColor=vec4(mix(c,uFogCol,f),1.0);}`;
+  let lastError = '';
   function create(canvas){
+    lastError = '';
     let gl = null;
-    try { gl = canvas.getContext('webgl', { antialias: true, alpha: false }) || canvas.getContext('experimental-webgl'); } catch(e) {}
-    if(!gl) return null;
+    for(const o of [{ antialias: true, alpha: false }, { antialias: false, alpha: false }, {}]){          // erst mit Kantenglättung, dann ohne, dann Standard
+      try { gl = canvas.getContext('webgl', o) || canvas.getContext('experimental-webgl', o); } catch(e) { lastError = String(e && e.message || e); }
+      if(gl) break;
+    }
+    if(!gl){ lastError = lastError || 'Der Browser stellt kein WebGL bereit (deaktiviert, blockiert oder nicht unterstützt).'; return null; }
+    try { return build(canvas, gl); } catch(e) { lastError = String(e && e.message || e); return null; }
+  }
+  function build(canvas, gl){
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('Shader: ' + gl.getShaderInfoLog(s)); return s; };
     const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
     if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('Link: ' + gl.getProgramInfoLog(prog));
@@ -131,6 +139,8 @@ window.gl3d = (function(){
       },
       world: st
     };
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); R.lost = true; });
+    canvas.addEventListener('webglcontextrestored', () => { R.lost = false; R.restored = true; });
     return R;
   }
 
@@ -155,5 +165,12 @@ window.gl3d = (function(){
       return r.mesh(b.done());
     }
   };
-  return { create, M, builder, addBox, addCyl, addCone, addSphere, make, shade };
+  function diagnose(){
+    const parts = [];
+    try { const c = document.createElement('canvas'), x = c.getContext('webgl') || c.getContext('experimental-webgl'); if(!x) parts.push('WebGL: nicht verfügbar'); else { const ext = x.getExtension('WEBGL_debug_renderer_info'); parts.push('WebGL: ' + x.getParameter(x.VERSION)); parts.push('Grafik: ' + (ext ? x.getParameter(ext.UNMASKED_RENDERER_WEBGL) : x.getParameter(x.RENDERER))); } } catch(e) { parts.push('Fehler: ' + e); }
+    if(lastError) parts.push('Meldung: ' + lastError);
+    parts.push('Browser: ' + (navigator.userAgent || '').slice(0, 110));
+    return parts.join('\n');
+  }
+  return { create, diagnose, lastError: () => lastError, M, builder, addBox, addCyl, addCone, addSphere, make, shade };
 })();
