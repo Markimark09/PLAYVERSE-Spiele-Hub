@@ -172,3 +172,7 @@ html[data-theme]:not([data-theme="default"]) .blob{opacity:.35}
 /* Paket 11: 3D-Spiele – die globale canvas-Regel (dunkler Hintergrund, Rand, Außenabstand) darf die durchsichtige Anzeige-Ebene nicht verdecken */
 .wrap3d canvas{margin:0 !important}
 .wrap3d canvas + canvas{background:transparent !important;border:0 !important;position:absolute !important;left:0 !important;top:0 !important}
+
+/* Paket 12: Spiele-Tabs – in der style.css steht .grid{display:grid} NACH .tab-content{display:none}; gleiche Gewichtung, also gewann .grid und beide Listen waren sichtbar */
+.grid.tab-content{display:none}
+.grid.tab-content.active{display:grid}

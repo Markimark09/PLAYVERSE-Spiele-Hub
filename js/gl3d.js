@@ -123,6 +123,7 @@ window.gl3d = (function(){
         const proj = M.perspective(st.fov, c.width / c.height, 0.3, 400), view = M.lookAt(st.eye, st.target, [0, 1, 0]); st.vp = M.mul(proj, view);
         gl.uniform3fv(U.light, st.light); gl.uniform1f(U.amb, st.amb); gl.uniform3fv(U.fogCol, st.fog); gl.uniform1f(U.fogNear, st.fogNear); gl.uniform1f(U.fogFar, st.fogFar); gl.uniform3fv(U.eye, st.eye);
       },
+      clearDepth(){ gl.clear(gl.DEPTH_BUFFER_BIT); },                       // z. B. damit die Waffe in der Ego-Ansicht nie in Wänden steckt
       draw(mesh, model, tint){
         model = model || M.identity();
         gl.uniformMatrix4fv(U.mvp, false, M.mul(st.vp, model)); gl.uniformMatrix4fv(U.model, false, model); gl.uniform3fv(U.tint, tint || [1, 1, 1]);

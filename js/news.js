@@ -6,6 +6,8 @@
 
   // ---- Hier neue Einträge oben ergänzen (ts = Date.UTC(Jahr, Monat-1, Tag, Stunde)) ----
   const BUILTIN = [
+    { ts: Date.UTC(2026, 11, 16, 12), tag: 'NEU',    title: 'Block-Shooter 3D: Ego-Shooter im Blöckchen-Look',
+      text: 'Neu im Mehrspieler-Bereich: der Block-Shooter 3D für 2–6 Spieler. Drei Waffen, Kopftreffer, Springen und Karten aus Klötzchen – wer zuerst 15 Abschüsse hat, gewinnt. Außerdem behoben: Die Tabs „Lokal & Solo“ und „Mehrspieler“ zeigen jetzt wieder nur die jeweilige Liste.' },
     { ts: Date.UTC(2026, 10, 27, 12), tag: 'NEU',    title: 'Jetzt in 3D: Panzer-Arena und Kart-Rennen',
       text: 'Zwei echte 3D-Mehrspieler-Spiele für 2–6 Spieler: In der Panzer-Arena 3D kämpft ihr um Abschüsse, beim Kart-Rennen 3D rast ihr 3 Runden über eine zufällige Strecke. Dazu: private Nachrichten, Tickets verschenken, Benachrichtigungen und Emotes im Raum.' },
     { ts: Date.UTC(2026, 10, 17, 12), tag: 'NEU',    title: 'Clan-Bosse, Neon-Sprint, Schläger-Duell & Lichtband-Duell',

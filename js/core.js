@@ -73,6 +73,8 @@ window.app = {
         document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
         document.getElementById('grid-'+t).classList.add('active');
         document.getElementById('btn-'+t).classList.add('active');
+        // zusätzlich direkt per Stil umschalten, damit es nie von der Reihenfolge der CSS-Regeln abhängt
+        document.querySelectorAll('.tab-content').forEach(e => { e.style.display = e.id === 'grid-' + t ? 'grid' : 'none'; });
         let searchEl = document.getElementById('gameSearch');
         if(searchEl) this.filterGames(searchEl.value);
     },
