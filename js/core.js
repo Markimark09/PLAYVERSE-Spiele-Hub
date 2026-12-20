@@ -819,7 +819,7 @@ window.app = {
                     <div><span class="${isOn?'badge-online':'badge-offline'}"></span><b>${this.nameHtml(frs[fk], fk, {link:true})}</b> <span class="muted" style="font-size:11px">(${isOn?'Online':'Offline'})</span></div>
                     <div class="row">
                         ${/^[a-z0-9_-]{1,32}$/.test(fk) ? `<button class="btn" style="padding:6px 10px;font-size:12px" title="Nachricht schreiben" onclick="app.openDm('${fk}')">💬${this.dmUnread && this.dmUnread(fk) ? ' <span class=\"dm-badge\">neu</span>' : ''}</button><button class="btn" style="padding:6px 10px;font-size:12px" title="Tickets schenken" onclick="app.giftTickets('${fk}')">🎁</button>` : ''}
-                        ${canInvite ? `<button class="btn primary" style="padding:6px 12px;font-size:12px" onclick="app.sendInvite('${fk}')">📩 In Raum einladen</button>` : `<span class="muted" style="font-size:11px">Öffne ein Spiel zum Einladen</span>`}
+                        ${canInvite ? `<button class="btn primary" style="padding:6px 10px;font-size:12px" title="In deinen Raum einladen" onclick="app.sendInvite('${fk}')">📩 Einladen</button>` : ''}
                     </div>
                 </div>`;
             }).join('');
@@ -854,7 +854,7 @@ window.app = {
             db.ref('playverseUsers/' + fromKey + '/friends/' + this.currentUser).set(this.userData.displayName || this.currentUser);
         }
     },
-    sendInvite: function(friendKey) {
+    sendInvite: function(friendKey, quiet) {
         if(!this.currentUser || !db || !window.multi || !window.multi.roomCode) {
             alert("Erstelle oder betrete zuerst einen Multiplayer-Raum, um einen Freund einzuladen!");
             return;
@@ -868,6 +868,7 @@ window.app = {
         db.ref('playverseUsers/' + friendKey + '/invite').set(inv);
         let msg = document.getElementById('friendMsg');
         if(msg) msg.textContent = "Einladung gesendet!";
+        if(!quiet) this.toast('📩 Einladung an ' + ((this.userData.friends || {})[friendKey] || friendKey) + ' gesendet');
     },
     checkIncomingInvite: function(inv) {
         let toast = document.getElementById('inviteToast');

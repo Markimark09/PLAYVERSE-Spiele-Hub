@@ -203,7 +203,7 @@
     const _logout = app.logout;
     app.logout = function(){ this.unwatchInbox(); this.unwatchTicketReplies(); this._reqN = undefined; return _logout.apply(this, arguments); };
     const _sub = app.openSubTab;
-    app.openSubTab = function(tab){ _sub.call(this, tab); if(tab === 'dm') this.renderDm(); };
+    app.openSubTab = function(tab){ _sub.call(this, tab); if(tab === 'dm') this.renderDm(); else if(tab === 'friends' && this.currentUser && this.userData){ try { this.renderAccountUI(); } catch(e) {} } };   // Freundesliste beim Öffnen auffrischen (z. B. „Einladen“-Knopf im Raum)
 
     // ======================================================  Emotes & Schnell-Sticker in Mehrspieler-Räumen
     const EMOTES = ['👍', '😂', '🔥', '😮', '😡', '🎉', '❤️', '🤔'], PHRASES = ['GG!', 'Nochmal?', 'Gut gespielt!', 'Oje 😅', 'Wow!', 'Schneller!'];

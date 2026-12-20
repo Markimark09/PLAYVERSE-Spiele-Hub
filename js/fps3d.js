@@ -60,7 +60,7 @@
     if(inp.jump && p.on){ p.vy = JUMP; p.on = false; }
     p.vy -= GRAV * dt; let ny = p.y + p.vy * dt; p.on = false;
     if(p.vy <= 0){                                       // fallen: auf Boden oder Kistendach landen
-      let top = 0; for(const b of map.boxes){ if(p.x + PW > b.x0 && p.x - PW < b.x1 && p.z + PW > b.z0 && p.z - PW < b.z1 && b.y1 <= p.y + 0.001 + STEP && b.y1 > top) top = b.y1; }
+      let top = map.noFloor ? -1e9 : 0; for(const b of map.boxes){ if(p.x + PW > b.x0 && p.x - PW < b.x1 && p.z + PW > b.z0 && p.z - PW < b.z1 && b.y1 <= p.y + 0.001 + STEP && b.y1 > top) top = b.y1; }
       if(ny <= top){ ny = top; p.vy = 0; p.on = true; }
     } else if(hits(p.x, ny, p.z, map)){ p.vy = 0; ny = p.y; }                                          // Kopf stößt an
     p.y = ny;
@@ -132,8 +132,8 @@
         ['box', 0, 1.6, 0, 0.5, 0.5, 0.5, [0.95, 0.8, 0.65]], ['box', -0.12, 1.64, 0.26, 0.1, 0.1, 0.04, [0.1, 0.1, 0.12]], ['box', 0.12, 1.64, 0.26, 0.1, 0.1, 0.04, [0.1, 0.1, 0.12]], ['box', 0, 1.88, 0, 0.54, 0.1, 0.54, d], ['box', 0.4, 1.12, 0.5, 0.08, 0.1, 0.5, [0.15, 0.15, 0.17]]]);
     });
     M.gun = [g.compound(R, [['box', 0, 0, 0, 0.09, 0.12, 0.7, [0.18, 0.18, 0.2]], ['box', 0, -0.11, -0.12, 0.08, 0.14, 0.12, [0.3, 0.22, 0.16]]]),
-             g.compound(R, [['box', 0, 0, 0, 0.12, 0.13, 0.62, [0.3, 0.2, 0.12]], ['box', 0, 0.06, 0.18, 0.08, 0.08, 0.5, [0.15, 0.15, 0.17]]]),
-             g.compound(R, [['box', 0, 0, 0, 0.07, 0.1, 1.0, [0.14, 0.2, 0.14]], ['box', 0, 0.09, 0, 0.05, 0.05, 0.26, [0.1, 0.1, 0.12]]])];
+      g.compound(R, [['box', 0, 0, 0, 0.12, 0.13, 0.62, [0.3, 0.2, 0.12]], ['box', 0, 0.06, 0.18, 0.08, 0.08, 0.5, [0.15, 0.15, 0.17]]]),
+      g.compound(R, [['box', 0, 0, 0, 0.07, 0.1, 1.0, [0.14, 0.2, 0.14]], ['box', 0, 0.09, 0, 0.05, 0.05, 0.26, [0.1, 0.1, 0.12]]])];
     return M;
   }
   function setup(d){
@@ -235,7 +235,7 @@
     const alive = () => !!$('fpGL');
     const kd = e => { if(!alive()){ cleanup(); return; } if(/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) return; const k = map[e.key]; if(k){ fp.keys[k] = true; e.preventDefault(); } if(e.key === 'r' || e.key === 'R') startReload(); if(e.key === '1') switchWeapon(0); if(e.key === '2') switchWeapon(1); if(e.key === '3') switchWeapon(2); if(e.key === 'z' || e.key === 'Z') fp.zoom = !fp.zoom; };
     const ku = e => { const k = map[e.key]; if(k) fp.keys[k] = false; };
-    const mm = e => { if(!alive()) return; if(fp.locked && fp.me && fp.me.al){ fp.me.yaw -= e.movementX * 0.0024; fp.me.pitch = clamp(fp.me.pitch - e.movementY * 0.0024, -1.45, 1.45); } };
+    const mm = e => { if(!alive()) return; if(fp.locked && fp.me && fp.me.al){ const sn = (window.app && app.getSens) ? app.getSens() : 1; fp.me.yaw -= e.movementX * 0.0024 * sn; fp.me.pitch = clamp(fp.me.pitch - e.movementY * 0.0024 * sn, -1.45, 1.45); } };
     const md = e => { if(e.target !== cv && e.target !== $('fpHud')) return; if(e.button === 2){ fp.zoom = !fp.zoom; return; } if(e.pointerType === 'mouse' || !e.pointerType){ fp.clicked = true; if(!fp.locked && cv.requestPointerLock){ try { cv.requestPointerLock(); } catch(x) {} } fp.keys.fire = true; fp.fireClick = true; } };
     const mu = e => { fp.keys.fire = false; };
     const pl = () => { fp.locked = document.pointerLockElement === cv; };
@@ -244,7 +244,7 @@
     cv.addEventListener('mousedown', md); cv.addEventListener('contextmenu', e => e.preventDefault());
     // Wischen zum Umschauen (Touch)
     let last = null; cv.addEventListener('touchstart', e => { const t = e.touches[0]; last = { x: t.clientX, y: t.clientY }; }, { passive: true });
-    cv.addEventListener('touchmove', e => { if(!last || !fp.me) return; const t = e.touches[0]; fp.me.yaw -= (t.clientX - last.x) * 0.006; fp.me.pitch = clamp(fp.me.pitch - (t.clientY - last.y) * 0.006, -1.45, 1.45); last = { x: t.clientX, y: t.clientY }; e.preventDefault(); }, { passive: false });
+    cv.addEventListener('touchmove', e => { if(!last || !fp.me) return; const t = e.touches[0]; const sn = (window.app && app.getSens) ? app.getSens() : 1; fp.me.yaw -= (t.clientX - last.x) * 0.006 * sn; fp.me.pitch = clamp(fp.me.pitch - (t.clientY - last.y) * 0.006 * sn, -1.45, 1.45); last = { x: t.clientX, y: t.clientY }; e.preventDefault(); }, { passive: false });
   }
   B.fpKey = (k, v) => { fp.keys[k] = !!v; if(k === 'fire' && v) fp.fireClick = true; };
   B.fpAct = a => { if(a === 'reload') startReload(); else if(a === 'weapon' && fp.me) switchWeapon((fp.me.w + 1) % WEAPONS.length); else if(a === 'zoom') fp.zoom = !fp.zoom; };
@@ -263,6 +263,7 @@
             ${[['a', '⬅️'], ['w', '⬆️'], ['s', '⬇️'], ['d', '➡️'], ['lleft', '↶'], ['lright', '↷'], ['lup', '🔼'], ['ldown', '🔽'], ['jump', '⤴ Sprung']].map(([k, l]) => `<button type="button" class="btn" onpointerdown="boards.fpKey('${k}',true)" onpointerup="boards.fpKey('${k}',false)" onpointerleave="boards.fpKey('${k}',false)">${l}</button>`).join('')}
             <button type="button" class="btn primary" onpointerdown="boards.fpKey('fire',true)" onpointerup="boards.fpKey('fire',false)" onpointerleave="boards.fpKey('fire',false)">🔫 Feuer</button>
             <button type="button" class="btn" onclick="boards.fpAct('reload')">🔄 Nachladen</button><button type="button" class="btn" onclick="boards.fpAct('weapon')">🔁 Waffe</button><button type="button" class="btn" onclick="boards.fpAct('zoom')">🔍 Zoom</button></div>
+          ${window.app && app.sensControlHtml ? app.sensControlHtml() : ''}
           <div id="fpCtl" style="margin-top:10px;min-height:40px"></div>
           <div class="muted" style="font-size:12px;margin-top:6px">Klick ins Bild = Maus steuert (Esc löst). WASD laufen, Leertaste springen, Shift rennen, Klick schießen, R nachladen, 1/2/3 Waffe, Rechtsklick/Z zoomen. Kopftreffer machen mehr Schaden. Wer zuerst ${KILL_LIMIT} Abschüsse hat, gewinnt!</div></div>`;
         cv = $('fpGL');
@@ -276,8 +277,8 @@
       $('fpInfo').innerHTML = (fp.warn || '') + keys.map(p => `<span style="color:${CSS[p]};margin:0 6px">● ${esc(nameOf(d, p))}${p === M.player ? ' (du)' : ''}</span>`).join('');
       const running = d.started && !over;
       $('fpCtl').innerHTML = running ? '' : (M.player === 'p1'
-        ? (keys.length >= 2 ? `<button class="btn primary" onclick="multi.po('b_fp_start')">▶ ${over ? 'Neues Gefecht' : 'Gefecht starten'} (${keys.length} Spieler)</button>` : `<div class="muted">Warte auf mindestens einen Mitspieler … Code: <b>${esc(M.roomCode)}</b></div>`)
-        : '<div class="muted">Warte, bis der Host das Gefecht startet …</div>');
+          ? (keys.length >= 2 ? `<button class="btn primary" onclick="multi.po('b_fp_start')">▶ ${over ? 'Neues Gefecht' : 'Gefecht starten'} (${keys.length} Spieler)</button>` : `<div class="muted">Warte auf mindestens einen Mitspieler … Code: <b>${esc(M.roomCode)}</b></div>`)
+          : '<div class="muted">Warte, bis der Host das Gefecht startet …</div>');
       const rs = $('rstatus'); if(rs && !over) rs.textContent = d.status || '';
     },
     act(act, val, M, d){
@@ -287,5 +288,6 @@
       return M.roomRef.update({ started: true, seed: 1 + Math.floor(Math.random() * 2147483000), fp: null, sh: null, ht: null, kl: null, winner: '', status: 'Gefecht läuft' });
     }
   };
+  B.fpsCore = { movePlayer, newPlayer, hits, rngf, dirOf, PW, PH, EYE, COLS, CSS };       // wird vom Parkour-Rennen mitbenutzt
   B._test4 = Object.assign(B._test4 || {}, { fpState: () => fp, fps: { mapGen, movePlayer, newPlayer, rayBox, rayWorld, shoot, scoresOf, pickSpawn, bodyBox, headBox, dirOf, rngf, hits, WEAPONS, HP, PH, EYE, PW, H, KILL_LIMIT } });
 })();

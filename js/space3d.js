@@ -171,7 +171,7 @@
     const alive = () => !!$('spGL');
     const kd = e => { if(!alive()){ cleanup(); return; } if(/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) return; const k = map[e.key]; if(k){ sp.keys[k] = true; e.preventDefault(); } };
     const ku = e => { const k = map[e.key]; if(k) sp.keys[k] = false; };
-    const mm = e => { if(!alive()) return; if(sp.locked && sp.me && sp.me.al){ sp.me.yaw -= e.movementX * 0.0022; sp.me.pitch = clamp(sp.me.pitch - e.movementY * 0.0022, -1.4, 1.4); sp.me.mouseYaw = -e.movementX; } };
+    const mm = e => { if(!alive()) return; if(sp.locked && sp.me && sp.me.al){ const sn = (window.app && app.getSens) ? app.getSens() : 1; sp.me.yaw -= e.movementX * 0.0022 * sn; sp.me.pitch = clamp(sp.me.pitch - e.movementY * 0.0022 * sn, -1.4, 1.4); sp.me.mouseYaw = -e.movementX; } };
     const md = e => { if(e.pointerType && e.pointerType !== 'mouse') return; sp.clicked = true; if(!sp.locked && cv.requestPointerLock){ try { cv.requestPointerLock(); } catch(x) {} } sp.keys.fire = true; };
     const mu = () => { sp.keys.fire = false; };
     const pl = () => { sp.locked = document.pointerLockElement === cv; };
@@ -179,7 +179,7 @@
     document.addEventListener('keydown', kd); document.addEventListener('keyup', ku); document.addEventListener('mousemove', mm); document.addEventListener('mouseup', mu); document.addEventListener('pointerlockchange', pl);
     cv.addEventListener('mousedown', md); cv.addEventListener('contextmenu', e => e.preventDefault());
     let last = null; cv.addEventListener('touchstart', e => { const t = e.touches[0]; last = { x: t.clientX, y: t.clientY }; }, { passive: true });
-    cv.addEventListener('touchmove', e => { if(!last || !sp.me) return; const t = e.touches[0]; sp.me.yaw -= (t.clientX - last.x) * 0.006; sp.me.pitch = clamp(sp.me.pitch - (t.clientY - last.y) * 0.006, -1.4, 1.4); last = { x: t.clientX, y: t.clientY }; e.preventDefault(); }, { passive: false });
+    cv.addEventListener('touchmove', e => { if(!last || !sp.me) return; const t = e.touches[0]; const sn = (window.app && app.getSens) ? app.getSens() : 1; sp.me.yaw -= (t.clientX - last.x) * 0.006 * sn; sp.me.pitch = clamp(sp.me.pitch - (t.clientY - last.y) * 0.006 * sn, -1.4, 1.4); last = { x: t.clientX, y: t.clientY }; e.preventDefault(); }, { passive: false });
   }
   B.spKey = (k, v) => { sp.keys[k] = !!v; };
 
@@ -196,6 +196,7 @@
           <div class="row" style="justify-content:center;gap:6px;margin-top:8px;flex-wrap:wrap">
             ${[['a', '⬅️ Links'], ['d', 'Rechts ➡️'], ['up', '🔼 Hoch'], ['down', '🔽 Runter'], ['w', '➕ Schub'], ['s', '➖ Bremse'], ['boost', '🚀 Boost']].map(([k, l]) => `<button type="button" class="btn" onpointerdown="boards.spKey('${k}',true)" onpointerup="boards.spKey('${k}',false)" onpointerleave="boards.spKey('${k}',false)">${l}</button>`).join('')}
             <button type="button" class="btn primary" onpointerdown="boards.spKey('fire',true)" onpointerup="boards.spKey('fire',false)" onpointerleave="boards.spKey('fire',false)">🔫 Laser</button></div>
+          ${window.app && app.sensControlHtml ? app.sensControlHtml() : ''}
           <div id="spCtl" style="margin-top:10px;min-height:40px"></div>
           <div class="muted" style="font-size:12px;margin-top:6px">Klick ins Bild = Maus lenkt (Esc löst). W/S Schub, A/D drehen, ↑/↓ nach oben/unten, Leertaste/Klick Laser, Shift Boost. Der Radar unten rechts zeigt Gegner von oben, Pfeile am Rand zeigen, wo sie sind. Wer zuerst ${KILL_LIMIT} Abschüsse hat, gewinnt!</div></div>`;
         cv = $('spGL');
@@ -209,8 +210,8 @@
       $('spInfo').innerHTML = (sp.warn || '') + keys.map(p => `<span style="color:${CSS[p]};margin:0 6px">● ${esc(nameOf(d, p))}${p === M.player ? ' (du)' : ''}</span>`).join('');
       const running = d.started && !over;
       $('spCtl').innerHTML = running ? '' : (M.player === 'p1'
-        ? (keys.length >= 2 ? `<button class="btn primary" onclick="multi.po('b_sp_start')">▶ ${over ? 'Neuer Kampf' : 'Kampf starten'} (${keys.length} Spieler)</button>` : `<div class="muted">Warte auf mindestens einen Mitspieler … Code: <b>${esc(M.roomCode)}</b></div>`)
-        : '<div class="muted">Warte, bis der Host den Kampf startet …</div>');
+          ? (keys.length >= 2 ? `<button class="btn primary" onclick="multi.po('b_sp_start')">▶ ${over ? 'Neuer Kampf' : 'Kampf starten'} (${keys.length} Spieler)</button>` : `<div class="muted">Warte auf mindestens einen Mitspieler … Code: <b>${esc(M.roomCode)}</b></div>`)
+          : '<div class="muted">Warte, bis der Host den Kampf startet …</div>');
       const rs = $('rstatus'); if(rs && !over) rs.textContent = d.status || '';
     },
     act(act, val, M, d){
