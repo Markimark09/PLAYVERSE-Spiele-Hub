@@ -181,7 +181,7 @@
     const stat = (ico, label, val) => `<div class="adm-stat"><div style="font-size:22px">${ico}</div><div class="adm-stat-n">${val}</div><div class="muted" style="font-size:12px">${label}</div></div>`;
 
     // ======================================================  6) Dashboard
-    const TABS = [['over', '📊 Übersicht'], ['users', '👥 Spieler'], ['support', '🎫 Support'], ['news', '📰 News'], ['events', '🎉 Events'], ['clans', '🛡️ Clans'], ['chat', '💬 Chat'], ['log', '🧾 Protokoll']];
+    const TABS = [['over', '📊 Übersicht'], ['users', '👥 Spieler'], ['support', '🎫 Support'], ['news', '📰 News'], ['events', '🎉 Events'], ['clans', '🛡️ Clans'], ['chat', '💬 Chat'], ['ads', '📣 Werbung'], ['log', '🧾 Protokoll']];
     app.openAdmin = function(tab){
         if(!this.isAdmin){ this.toast('Nur für Admins.', 'err'); return; }
         this.showView('admin');

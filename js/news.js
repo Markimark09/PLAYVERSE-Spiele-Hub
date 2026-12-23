@@ -6,6 +6,8 @@
 
   // ---- Hier neue Einträge oben ergänzen (ts = Date.UTC(Jahr, Monat-1, Tag, Stunde)) ----
   const BUILTIN = [
+    { ts: Date.UTC(2026, 11, 19, 12), tag: 'NEU',    title: 'Turbo-Kicker 3D und Werbe-Verwaltung',
+      text: 'Neu: Auto-Fußball in 3D für 2–6 Spieler (Team Blau gegen Team Orange). Außerdem können Admins im Dashboard jetzt eigene, klar gekennzeichnete Anzeigen einspielen – VIP-Mitglieder sehen keine Werbung.' },
     { ts: Date.UTC(2026, 11, 18, 12), tag: 'NEU',    title: 'Parkour-Rennen 3D, neue Einladung und Maus-Empfindlichkeit',
       text: 'Neu: das Parkour-Rennen 3D (2–6 Spieler) mit Checkpoints. Einladen geht jetzt über einen Knopf „Freunde einladen“ mit Ausklappmenü, und die Maus-Empfindlichkeit für die 3D-Spiele lässt sich in den Einstellungen und direkt im Spiel einstellen – sie wird in deinem Account gespeichert.' },
     { ts: Date.UTC(2026, 11, 17, 12), tag: 'NEU',    title: 'Zwei neue 3D-Spiele: Sternenjäger und Lichtband-Arena',
